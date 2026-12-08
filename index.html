@@ -2,124 +2,141 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HEXCORE 0.7</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HEXCORE 0.8</title>
 
 <style>
-* { box-sizing:border-box; }
+*{box-sizing:border-box}
 
-body {
-    margin:0;
-    background:#080a10;
-    color:#e5e9f5;
-    font-family:Arial,sans-serif;
+body{
+ margin:0;
+ background:#090811;
+ color:#eeeaff;
+ font-family:Arial,sans-serif;
 }
 
-header {
-    padding:25px 20px;
-    background:#0e1220;
-    border-bottom:1px solid #292e43;
+header{
+ padding:22px;
+ background:#110d20;
+ border-bottom:1px solid #38265d;
 }
 
-.logo {
-    font-size:28px;
-    font-weight:bold;
-    letter-spacing:6px;
-    color:#9881ff;
+.logo{
+ color:#b58aff;
+ font-size:27px;
+ font-weight:bold;
+ letter-spacing:4px;
 }
 
-.version {
-    margin-top:7px;
-    color:#737d96;
-    font-size:11px;
-    letter-spacing:2px;
+.version{
+ color:#81749b;
+ font-size:11px;
+ margin-top:5px;
 }
 
-main {
-    max-width:850px;
-    margin:auto;
-    padding:18px;
+main{
+ max-width:1000px;
+ margin:auto;
+ padding:16px;
 }
 
-.panel {
-    background:#111624;
-    border:1px solid #292f44;
-    border-radius:9px;
-    padding:18px;
-    margin-bottom:15px;
+.card{
+ background:#151121;
+ border:1px solid #302442;
+ border-radius:12px;
+ padding:17px;
+ margin-bottom:14px;
 }
 
-h2 {
-    color:#a28eff;
-    font-size:13px;
-    letter-spacing:2px;
-    margin-top:0;
+h2{
+ color:#bd98ff;
+ font-size:16px;
+ margin-top:0;
 }
 
-.info {
-    color:#929bb0;
-    font-size:13px;
-    line-height:1.8;
+h3{
+ font-size:13px;
+ color:#b9a8d9;
 }
 
-button {
-    width:100%;
-    padding:15px;
-    margin-top:10px;
-    border:1px solid #7965ed;
-    background:#6b55dc;
-    color:white;
-    border-radius:6px;
-    font-weight:bold;
+.row{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ border-bottom:1px solid #292137;
+ padding:11px 0;
+ font-size:13px;
 }
 
-.secondary {
-    background:#1a2030;
-    border-color:#343c55;
+.status{
+ color:#b7a2dc;
 }
 
-.status {
-    display:flex;
-    justify-content:space-between;
-    gap:10px;
-    padding:12px 0;
-    border-bottom:1px solid #272e41;
-    font-size:12px;
+.pass{color:#70e6a0}
+.warn{color:#ffcb70}
+.fail{color:#ff7777}
+
+button{
+ background:#7042ad;
+ color:white;
+ border:0;
+ border-radius:7px;
+ padding:12px 15px;
+ margin:4px 3px 4px 0;
+ font-weight:bold;
+ cursor:pointer;
 }
 
-.status:last-child { border:0; }
+button:active{background:#9a65dc}
 
-.pass { color:#55dba0; }
-.warn { color:#ffc46c; }
-.fail { color:#ff7181; }
-.pending { color:#8993a9; }
-
-canvas {
-    width:100%;
-    max-width:500px;
-    height:180px;
-    background:#080b13;
-    border:1px solid #343c55;
-    border-radius:6px;
+.secondary{
+ background:#29203a;
 }
 
-#report {
-    width:100%;
-    height:260px;
-    background:#080b13;
-    color:#c1cce0;
-    border:1px solid #343c55;
-    padding:12px;
-    font-family:monospace;
-    font-size:11px;
+input,textarea{
+ width:100%;
+ background:#0c0a14;
+ color:white;
+ border:1px solid #49375e;
+ border-radius:7px;
+ padding:11px;
+ margin:6px 0;
 }
 
-footer {
-    text-align:center;
-    padding:25px;
-    color:#535d74;
-    font-size:10px;
-    letter-spacing:2px;
+textarea{
+ min-height:85px;
+ resize:vertical;
+}
+
+pre{
+ background:#090811;
+ color:#b9a4db;
+ padding:12px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ font-size:11px;
+ border-radius:7px;
+}
+
+.small{
+ color:#817b92;
+ font-size:11px;
+ line-height:1.5;
+}
+
+#graphics{
+ width:100%;
+ height:140px;
+ background:#090811;
+ border:1px solid #49375e;
+ border-radius:8px;
+}
+
+footer{
+ text-align:center;
+ color:#625a70;
+ padding:25px;
+ font-size:11px;
 }
 </style>
 </head>
@@ -127,462 +144,713 @@ footer {
 <body>
 
 <header>
-<div class="logo">HEXCORE</div>
-<div class="version">UNIVERSAL ENGINE // VERSION 0.7</div>
+ <div class="logo">HEXCORE</div>
+ <div class="version">
+ VERSION 0.8 // KERNEL RESEARCH EDITION
+ </div>
 </header>
 
 <main>
 
-<div class="panel">
-<h2>SYSTEM INFORMATION</h2>
-<div class="info" id="system">Initializing...</div>
+<div class="card">
+ <h2>CONSOLE IDENTIFICATION</h2>
+ <div class="row">
+ <span>Platform</span>
+ <span id="platform">Checking...</span>
+ </div>
+ <div class="row">
+ <span>Firmware</span>
+ <span id="firmware">Checking...</span>
+ </div>
+ <div class="row">
+ <span>Browser Engine</span>
+ <span id="engine">Checking...</span>
+ </div>
+ <div class="row">
+ <span>User Agent</span>
+ <span id="ua">Checking...</span>
+ </div>
 </div>
 
-<div class="panel">
-<h2>ENGINE CONTROL</h2>
-<div class="info">
-Native browser capabilities and compatibility alternatives.
-</div>
-<button onclick="runTests()">RUN FULL ANALYSIS</button>
-<button class="secondary" onclick="makeReport()">GENERATE REPORT</button>
+<div class="card">
+ <h2>KERNEL RESEARCH</h2>
+
+ <div class="row">
+ <span>Kernel Version Visibility</span>
+ <span class="warn">Restricted</span>
+ </div>
+
+ <div class="row">
+ <span>Kernel Memory Access</span>
+ <span class="warn">Unavailable</span>
+ </div>
+
+ <div class="row">
+ <span>Privileged System Access</span>
+ <span class="warn">Not Exposed</span>
+ </div>
+
+ <div class="row">
+ <span>Firmware Identification</span>
+ <span id="kernelFirmware">Checking...</span>
+ </div>
+
+ <p class="small">
+ Ordinary browser JavaScript cannot directly inspect
+ kernel memory or privileged system structures.
+ These results describe browser-visible capabilities,
+ not proof that a vulnerability exists.
+ </p>
 </div>
 
-<div class="panel">
-<h2>COMPATIBILITY RESULTS</h2>
-<div id="results">
-<div class="status">
-<span>Engine</span>
-<span class="pending">READY</span>
-</div>
-</div>
+<div class="card">
+ <h2>LIVE DIAGNOSTICS</h2>
+
+ <button onclick="runDiagnostics()">
+ RUN ALL TESTS
+ </button>
+
+ <button class="secondary" onclick="clearResults()">
+ CLEAR
+ </button>
+
+ <div id="results">
+ Waiting for diagnostics...
+ </div>
 </div>
 
-<div class="panel">
-<h2>GRAPHICS ENGINE</h2>
-<div class="info">
-Canvas rendering fallback test.
-</div>
-<canvas id="graphics" width="500" height="180"></canvas>
-<div id="graphicsStatus" class="info">
-Waiting for test...
-</div>
+<div class="card">
+ <h2>MEMORY DIAGNOSTICS</h2>
+
+ <div class="row">
+ <span>Typed Arrays</span>
+ <span id="typed">Waiting</span>
+ </div>
+
+ <div class="row">
+ <span>ArrayBuffer</span>
+ <span id="buffer">Waiting</span>
+ </div>
+
+ <div class="row">
+ <span>Memory Information API</span>
+ <span id="memory">Waiting</span>
+ </div>
+
+ <p class="small">
+ Allocation tests are deliberately bounded to avoid
+ destabilizing the console.
+ </p>
 </div>
 
-<div class="panel">
-<h2>DIAGNOSTIC REPORT</h2>
-<textarea id="report" readonly></textarea>
-<button class="secondary" onclick="copyReport()">COPY REPORT</button>
+<div class="card">
+ <h2>GRAPHICS ENGINE</h2>
+
+ <canvas id="graphics" width="600" height="140"></canvas>
+
+ <div class="row">
+ <span>Canvas 2D</span>
+ <span id="canvasStatus">Waiting</span>
+ </div>
+
+ <div class="row">
+ <span>WebGL 1</span>
+ <span id="webgl1">Waiting</span>
+ </div>
+
+ <div class="row">
+ <span>WebGL 2</span>
+ <span id="webgl2">Waiting</span>
+ </div>
 </div>
+
+<div class="card">
+ <h2>RUNTIME CAPABILITIES</h2>
+
+ <div id="runtime"></div>
+</div>
+
+<div class="card">
+ <h2>GOLDHEN COMPATIBILITY TRACKER</h2>
+
+ <div class="row">
+ <span>Detected Firmware</span>
+ <span id="goldFirmware">Unknown</span>
+ </div>
+
+ <div class="row">
+ <span>GoldHEN Support</span>
+ <span class="warn">Not verified for 14.04</span>
+ </div>
+
+ <div class="row">
+ <span>Payload Interface</span>
+ <span class="warn">Not verified</span>
+ </div>
+
+ <p class="small">
+ Compatibility must be established using published
+ release documentation. Browser diagnostics alone
+ cannot verify kernel payload compatibility.
+ </p>
+</div>
+
+<div class="card">
+ <h2>VULNERABILITY RESEARCH LOG</h2>
+
+ <input id="researchName"
+ placeholder="Research title or CVE">
+
+ <input id="researchFirmware"
+ placeholder="Affected firmware">
+
+ <textarea id="researchNotes"
+ placeholder="Source, findings, and verification notes"></textarea>
+
+ <button onclick="saveResearch()">
+ SAVE ENTRY
+ </button>
+
+ <div id="researchLog"></div>
+</div>
+
+<div class="card">
+ <h2>DIAGNOSTIC REPORT</h2>
+
+ <button onclick="generateReport()">
+ GENERATE REPORT
+ </button>
+
+ <button class="secondary" onclick="downloadReport()">
+ EXPORT REPORT
+ </button>
+
+ <pre id="report">No report generated.</pre>
+</div>
+
+<footer>
+ HEXCORE 0.8<br>
+ PS4 BROWSER RESEARCH ENVIRONMENT
+</footer>
 
 </main>
 
-<footer>HEXCORE // UNIVERSAL COMPATIBILITY ENGINE</footer>
-
 <script>
-var results = {};
-var errors = [];
-var info = {};
 
-window.onerror = function(message,source,line) {
-    errors.push(String(message)+" at line "+line);
-};
+var results=[];
+var reportText="";
 
-function add(name,status,detail) {
-    results[name] = {
-        status:status,
-        detail:detail
-    };
-    render();
+function setStatus(id,text,type){
+ var el=document.getElementById(id);
+ if(!el)return;
+
+ el.innerHTML=text;
+ el.className=type||"status";
 }
 
-function render() {
-    var html = "";
+function addResult(name,status,details){
+ results.push({
+  name:name,
+  status:status,
+  details:details
+ });
 
-    for(var name in results) {
-        if(results.hasOwnProperty(name)) {
-            var r = results[name];
+ var box=document.getElementById("results");
 
-            html += '<div class="status">';
-            html += '<span>'+name+'</span>';
-            html += '<span class="'+r.status.toLowerCase()+'">';
-            html += r.status+'</span></div>';
-        }
-    }
+ var div=document.createElement("div");
+ div.className="row";
 
-    document.getElementById("results").innerHTML = html;
+ var left=document.createElement("span");
+ left.textContent=name;
+
+ var right=document.createElement("span");
+ right.textContent=status+" - "+details;
+ right.className=status==="PASS"?"pass":
+ status==="WARN"?"warn":"fail";
+
+ div.appendChild(left);
+ div.appendChild(right);
+
+ box.appendChild(div);
 }
 
-function initialize() {
-    var ua = navigator.userAgent || "Unknown";
-    var match = ua.match(/PlayStation 4\/([0-9.]+)/);
+function identifyConsole(){
 
-    info = {
-        ua:ua,
-        platform:navigator.platform || "Unknown",
-        firmware:match ? match[1] : "Unknown"
-    };
+ var ua=navigator.userAgent||"";
 
-    document.getElementById("system").innerHTML =
-        "Platform: "+info.platform+"<br>"+
-        "Firmware: "+info.firmware+"<br>"+
-        "Browser: "+ua;
+ document.getElementById("ua").textContent=ua;
+
+ if(ua.indexOf("PlayStation")!==-1){
+
+  document.getElementById("platform").textContent=
+  "PlayStation 4";
+
+  var match=ua.match(/PlayStation 4\/([0-9.]+)/);
+
+  if(match){
+
+   document.getElementById("firmware").textContent=
+   match[1];
+
+   document.getElementById("kernelFirmware").textContent=
+   match[1];
+
+   document.getElementById("goldFirmware").textContent=
+   match[1];
+  }
+
+ }else{
+
+  document.getElementById("platform").textContent=
+  navigator.platform||"Unknown";
+
+  document.getElementById("firmware").textContent=
+  "Not detected";
+ }
+
+ if(ua.indexOf("AppleWebKit")!==-1){
+  document.getElementById("engine").textContent=
+  "WebKit";
+ }else{
+  document.getElementById("engine").textContent=
+  "Unknown";
+ }
 }
 
-function testJavaScript() {
-    try {
-        add("JavaScript","PASS","Execution verified");
-    } catch(e) {
-        add("JavaScript","FAIL",e.message);
-    }
+function clearResults(){
+
+ results=[];
+
+ document.getElementById("results").innerHTML=
+ "Waiting for diagnostics...";
+
 }
 
-function testDOM() {
-    try {
-        var el=document.createElement("div");
-        el.innerHTML="Hexcore";
+function runDiagnostics(){
 
-        add("DOM",
-            el.innerHTML==="Hexcore"?"PASS":"FAIL",
-            "Element creation");
-    } catch(e) {
-        add("DOM","FAIL",e.message);
-    }
+ clearResults();
+
+ addResult(
+  "JavaScript",
+  typeof window==="object"?"PASS":"FAIL",
+  "Runtime execution"
+ );
+
+ addResult(
+  "DOM",
+  document.createElement?"PASS":"FAIL",
+  "Element creation"
+ );
+
+ try{
+
+  var array=new Uint8Array(1024*1024);
+
+  array[0]=123;
+  array[array.length-1]=45;
+
+  var valid=array[0]===123&&
+  array[array.length-1]===45;
+
+  setStatus("typed",valid?"PASS":"FAIL",
+  valid?"pass":"fail");
+
+  addResult(
+   "Typed Arrays",
+   valid?"PASS":"FAIL",
+   "1MB allocation and read/write"
+  );
+
+ }catch(e){
+
+  setStatus("typed","FAIL","fail");
+
+  addResult("Typed Arrays","FAIL",e.message);
+ }
+
+ try{
+
+  var buffer=new ArrayBuffer(1024);
+
+  var view=new Uint8Array(buffer);
+
+  view[0]=99;
+
+  var validBuffer=view[0]===99;
+
+  setStatus("buffer",
+   validBuffer?"PASS":"FAIL",
+   validBuffer?"pass":"fail"
+  );
+
+  addResult(
+   "ArrayBuffer",
+   validBuffer?"PASS":"FAIL",
+   "Binary memory operations"
+  );
+
+ }catch(e){
+
+  setStatus("buffer","FAIL","fail");
+
+  addResult("ArrayBuffer","FAIL",e.message);
+ }
+
+ var mem=navigator.deviceMemory;
+
+ setStatus(
+  "memory",
+  mem?mem+" GB reported":"API unavailable",
+  mem?"pass":"warn"
+ );
+
+ try{
+
+  var wasm=typeof WebAssembly!=="undefined";
+
+  addResult(
+   "Native WebAssembly",
+   wasm?"PASS":"WARN",
+   wasm?"API exposed":"API unavailable"
+  );
+
+ }catch(e){
+
+  addResult("Native WebAssembly","FAIL",e.message);
+ }
+
+ try{
+
+  var canvas=document.createElement("canvas");
+
+  var gl=canvas.getContext("webgl");
+
+  addResult(
+   "WebGL 1",
+   gl?"PASS":"WARN",
+   gl?"Context created":"Context unavailable"
+  );
+
+  setStatus(
+   "webgl1",
+   gl?"Available":"Unavailable",
+   gl?"pass":"warn"
+  );
+
+ }catch(e){
+
+  addResult("WebGL 1","WARN",e.message);
+ }
+
+ try{
+
+  var canvas2=document.createElement("canvas");
+
+  var gl2=canvas2.getContext("webgl2");
+
+  addResult(
+   "WebGL 2",
+   gl2?"PASS":"WARN",
+   gl2?"Context created":"Context unavailable"
+  );
+
+  setStatus(
+   "webgl2",
+   gl2?"Available":"Unavailable",
+   gl2?"pass":"warn"
+  );
+
+ }catch(e){
+
+  addResult("WebGL 2","WARN",e.message);
+ }
+
+ try{
+
+  var c=document.getElementById("graphics");
+
+  var ctx=c.getContext("2d");
+
+  if(ctx){
+
+   ctx.clearRect(0,0,c.width,c.height);
+
+   ctx.fillStyle="#8755ca";
+
+   ctx.fillRect(30,30,200,60);
+
+   ctx.fillStyle="#ffffff";
+
+   ctx.font="20px Arial";
+
+   ctx.fillText("HEXCORE GRAPHICS ENGINE",250,75);
+
+   setStatus("canvasStatus","PASS","pass");
+
+   addResult(
+    "Canvas 2D",
+    "PASS",
+    "Graphics rendered"
+   );
+
+  }else{
+
+   throw new Error("Context unavailable");
+  }
+
+ }catch(e){
+
+  setStatus("canvasStatus","FAIL","fail");
+
+  addResult("Canvas 2D","FAIL",e.message);
+ }
+
+ try{
+
+  var json=JSON.parse('{"hexcore":0.8}');
+
+  addResult(
+   "JSON",
+   json.hexcore===0.8?"PASS":"FAIL",
+   "Serialization"
+  );
+
+ }catch(e){
+
+  addResult("JSON","FAIL",e.message);
+ }
+
+ try{
+
+  var promise=typeof Promise!=="undefined";
+
+  addResult(
+   "Promises",
+   promise?"PASS":"WARN",
+   promise?"API exposed":"Unavailable"
+  );
+
+ }catch(e){
+
+  addResult("Promises","FAIL",e.message);
+ }
+
+ try{
+
+  var worker=typeof Worker!=="undefined";
+
+  addResult(
+   "Web Workers",
+   worker?"PASS":"WARN",
+   worker?"API exposed; execution untested":
+   "Unavailable"
+  );
+
+ }catch(e){
+
+  addResult("Web Workers","FAIL",e.message);
+ }
+
+ try{
+
+  localStorage.setItem("hexcore_test","working");
+
+  var storage=localStorage.getItem("hexcore_test");
+
+  localStorage.removeItem("hexcore_test");
+
+  addResult(
+   "Local Storage",
+   storage==="working"?"PASS":"FAIL",
+   "Read/write test"
+  );
+
+ }catch(e){
+
+  addResult("Local Storage","FAIL",e.message);
+ }
+
+ try{
+
+  var start=Date.now();
+
+  var count=0;
+
+  for(var i=0;i<100000;i++){
+   count+=i;
+  }
+
+  var elapsed=Date.now()-start;
+
+  addResult(
+   "Performance",
+   "PASS",
+   "100k operations: "+elapsed+"ms"
+  );
+
+ }catch(e){
+
+  addResult("Performance","FAIL",e.message);
+ }
+
+ addResult(
+  "Kernel Memory Inspection",
+  "WARN",
+  "Not accessible through ordinary browser APIs"
+ );
+
+ addResult(
+  "Kernel Vulnerability Detection",
+  "WARN",
+  "Requires separate security research"
+ );
+
 }
 
-function testMemory() {
-    try {
-        var a=new Uint8Array(1024*1024);
-        a[0]=42;
-        a[a.length-1]=99;
+function saveResearch(){
 
-        add("Typed Arrays",
-            a[0]===42 && a[a.length-1]===99?
-            "PASS":"FAIL",
-            "1 MB allocation and read/write");
+ var name=document.getElementById("researchName").value;
+ var firmware=document.getElementById("researchFirmware").value;
+ var notes=document.getElementById("researchNotes").value;
 
-        var b=new ArrayBuffer(32);
-        var v=new Uint8Array(b);
-        v[0]=123;
+ if(!name)return;
 
-        add("ArrayBuffer",
-            v[0]===123?"PASS":"FAIL",
-            "Binary memory operations");
-    } catch(e) {
-        add("Memory","FAIL",e.message);
-    }
+ var entries=[];
+
+ try{
+  entries=JSON.parse(
+   localStorage.getItem("hexcore_research")||"[]"
+  );
+ }catch(e){}
+
+ entries.push({
+  name:name,
+  firmware:firmware,
+  notes:notes,
+  date:new Date().toString()
+ });
+
+ try{
+
+  localStorage.setItem(
+   "hexcore_research",
+   JSON.stringify(entries)
+  );
+
+  document.getElementById("researchName").value="";
+  document.getElementById("researchFirmware").value="";
+  document.getElementById("researchNotes").value="";
+
+  loadResearch();
+
+ }catch(e){
+
+  alert("Unable to save research entry.");
+
+ }
 }
 
-function testWasm() {
-    if(typeof WebAssembly==="undefined") {
-        add("Native WebAssembly","WARN",
-            "Browser API not exposed");
+function loadResearch(){
 
-        wasmFallback();
-        return;
-    }
+ var entries=[];
 
-    try {
-        var bytes=new Uint8Array([
-            0,97,115,109,1,0,0,0
-        ]);
+ try{
+  entries=JSON.parse(
+   localStorage.getItem("hexcore_research")||"[]"
+  );
+ }catch(e){}
 
-        if(typeof WebAssembly.validate==="function" &&
-           WebAssembly.validate(bytes)) {
+ var box=document.getElementById("researchLog");
 
-            add("Native WebAssembly","PASS",
-                "Minimal module validated");
+ box.innerHTML="";
 
-        } else {
-            add("Native WebAssembly","WARN",
-                "Module validation unavailable");
+ for(var i=entries.length-1;i>=0;i--){
 
-            wasmFallback();
-        }
-    } catch(e) {
-        add("Native WebAssembly","WARN",e.message);
-        wasmFallback();
-    }
+  var div=document.createElement("div");
+
+  div.className="card";
+
+  var title=document.createElement("h3");
+  title.textContent=entries[i].name;
+
+  var firmware=document.createElement("p");
+  firmware.textContent="Firmware: "+entries[i].firmware;
+
+  var notes=document.createElement("p");
+  notes.textContent=entries[i].notes;
+
+  var date=document.createElement("p");
+  date.className="small";
+  date.textContent=entries[i].date;
+
+  div.appendChild(title);
+  div.appendChild(firmware);
+  div.appendChild(notes);
+  div.appendChild(date);
+
+  box.appendChild(div);
+ }
 }
 
-function wasmFallback() {
-    try {
-        var a=20;
-        var b=22;
-        var result=a+b;
+function generateReport(){
 
-        add("WebAssembly Compatibility",
-            result===42?"PASS":"FAIL",
-            "JavaScript fallback executed successfully");
-    } catch(e) {
-        add("WebAssembly Compatibility","FAIL",e.message);
-    }
+ reportText=
+ "HEXCORE 0.8 DIAGNOSTIC REPORT\n"+
+ "DATE: "+new Date().toString()+"\n"+
+ "USER AGENT: "+navigator.userAgent+"\n"+
+ "PLATFORM: "+navigator.platform+"\n"+
+ "FIRMWARE: "+
+ document.getElementById("firmware").textContent+
+ "\n\nRESULTS:\n";
+
+ for(var i=0;i<results.length;i++){
+
+  reportText+=
+   results[i].name+": "+
+   results[i].status+" - "+
+   results[i].details+"\n";
+ }
+
+ reportText+=
+ "\nKERNEL RESEARCH:\n"+
+ "Direct kernel inspection: Not available\n"+
+ "Kernel exploit confirmation: Not performed\n"+
+ "GoldHEN compatibility: Not verified\n";
+
+ document.getElementById("report").textContent=
+ reportText;
 }
 
-function testWebGL() {
-    var canvas=document.createElement("canvas");
-    var gl=null;
+function downloadReport(){
 
-    try {
-        gl=canvas.getContext("webgl");
+ if(!reportText){
+  generateReport();
+ }
 
-        if(gl) {
-            add("Native WebGL 1","PASS",
-                "Graphics context created");
-        } else {
-            add("Native WebGL 1","WARN",
-                "Context unavailable");
-        }
-    } catch(e) {
-        add("Native WebGL 1","WARN",e.message);
-    }
+ var blob=new Blob(
+  [reportText],
+  {type:"text/plain"}
+ );
 
-    var canvas2=document.createElement("canvas");
+ var url=URL.createObjectURL(blob);
 
-    try {
-        var gl2=canvas2.getContext("webgl2");
+ var a=document.createElement("a");
 
-        add("Native WebGL 2",
-            gl2?"PASS":"WARN",
-            gl2?"Context created":"Context unavailable");
-    } catch(e) {
-        add("Native WebGL 2","WARN",e.message);
-    }
+ a.href=url;
+ a.download="hexcore-08-report.txt";
+
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+
+ setTimeout(function(){
+  URL.revokeObjectURL(url);
+ },1000);
 }
 
-function testGraphicsFallback() {
-    try {
-        var canvas=document.getElementById("graphics");
-        var ctx=canvas.getContext("2d");
+identifyConsole();
+loadResearch();
 
-        if(!ctx) {
-            add("Canvas Graphics Fallback","FAIL",
-                "2D context unavailable");
-            return;
-        }
-
-        ctx.clearRect(0,0,500,180);
-
-        ctx.fillStyle="#806aff";
-        ctx.fillRect(20,25,100,100);
-
-        ctx.fillStyle="#ffffff";
-        ctx.font="18px Arial";
-        ctx.fillText("HEXCORE GRAPHICS",145,65);
-
-        ctx.fillStyle="#55dba0";
-        ctx.font="13px Arial";
-        ctx.fillText("RENDERING OPERATIONAL",145,95);
-
-        document.getElementById("graphicsStatus").innerHTML =
-            "Canvas 2D rendering successful.";
-
-        add("Canvas Graphics Fallback","PASS",
-            "Shapes and text rendered");
-    } catch(e) {
-        add("Canvas Graphics Fallback","FAIL",e.message);
-    }
-}
-
-function testPromises() {
-    try {
-        if(typeof Promise==="undefined") {
-            add("Promises","WARN","Unavailable");
-            return;
-        }
-
-        Promise.resolve(42).then(function(v) {
-            add("Promises",
-                v===42?"PASS":"FAIL",
-                "Resolution verified");
-        });
-    } catch(e) {
-        add("Promises","FAIL",e.message);
-    }
-}
-
-function testWorker() {
-    if(typeof Worker==="undefined" ||
-       typeof Blob==="undefined" ||
-       typeof URL.createObjectURL!=="function") {
-        add("Web Workers","WARN","Worker unavailable");
-        return;
-    }
-
-    var source =
-        "onmessage=function(e){postMessage(e.data+1)}";
-
-    var url=null;
-    var worker=null;
-    var completed=false;
-
-    try {
-        url=URL.createObjectURL(
-            new Blob([source],{
-                type:"application/javascript"
-            })
-        );
-
-        worker=new Worker(url);
-
-        var timer=setTimeout(function() {
-            if(completed)return;
-            completed=true;
-            worker.terminate();
-            URL.revokeObjectURL(url);
-
-            add("Web Workers","WARN","Timed out");
-        },5000);
-
-        worker.onmessage=function(e) {
-            if(completed)return;
-            completed=true;
-
-            clearTimeout(timer);
-            worker.terminate();
-            URL.revokeObjectURL(url);
-
-            add("Web Workers",
-                e.data===43?"PASS":"FAIL",
-                "Worker communication verified");
-        };
-
-        worker.onerror=function() {
-            if(completed)return;
-            completed=true;
-
-            clearTimeout(timer);
-            worker.terminate();
-            URL.revokeObjectURL(url);
-
-            add("Web Workers","WARN","Execution error");
-        };
-
-        worker.postMessage(42);
-
-    } catch(e) {
-        if(url)URL.revokeObjectURL(url);
-        add("Web Workers","WARN",e.message);
-    }
-}
-
-function testStorage() {
-    try {
-        localStorage.setItem("hexcore07","working");
-        var v=localStorage.getItem("hexcore07");
-        localStorage.removeItem("hexcore07");
-
-        add("Local Storage",
-            v==="working"?"PASS":"FAIL",
-            "Read/write verified");
-    } catch(e) {
-        add("Local Storage","WARN",e.message);
-    }
-}
-
-function testJSON() {
-    try {
-        var v=JSON.parse(JSON.stringify({test:42}));
-
-        add("JSON",
-            v.test===42?"PASS":"FAIL",
-            "Serialization verified");
-    } catch(e) {
-        add("JSON","FAIL",e.message);
-    }
-}
-
-function testPerformance() {
-    try {
-        var start=performance.now();
-        var total=0;
-
-        for(var i=0;i<100000;i++) {
-            total+=i;
-        }
-
-        var elapsed=performance.now()-start;
-
-        add("Performance","PASS",
-            "100k operations: "+elapsed.toFixed(2)+" ms");
-    } catch(e) {
-        add("Performance","WARN",e.message);
-    }
-}
-
-function runTests() {
-    results={};
-    errors=[];
-
-    render();
-
-    testJavaScript();
-    testDOM();
-    testMemory();
-    testWasm();
-    testWebGL();
-    testGraphicsFallback();
-    testPromises();
-    testWorker();
-    testStorage();
-    testJSON();
-    testPerformance();
-
-    setTimeout(makeReport,5500);
-}
-
-function makeReport() {
-    var lines=[];
-
-    lines.push("HEXCORE 0.7 DIAGNOSTIC REPORT");
-    lines.push("==============================");
-    lines.push("USER AGENT: "+info.ua);
-    lines.push("PLATFORM: "+info.platform);
-    lines.push("FIRMWARE: "+info.firmware);
-    lines.push("");
-    lines.push("RESULTS:");
-
-    for(var name in results) {
-        if(results.hasOwnProperty(name)) {
-            lines.push(
-                name+": "+
-                results[name].status+" - "+
-                results[name].detail
-            );
-        }
-    }
-
-    lines.push("");
-    lines.push("JAVASCRIPT ERRORS:");
-
-    if(errors.length===0) {
-        lines.push("None captured");
-    } else {
-        for(var i=0;i<errors.length;i++) {
-            lines.push(errors[i]);
-        }
-    }
-
-    lines.push("");
-    lines.push("END OF REPORT");
-
-    document.getElementById("report").value=
-        lines.join("\n");
-}
-
-function copyReport() {
-    var box=document.getElementById("report");
-    box.focus();
-    box.select();
-
-    try {
-        document.execCommand("copy");
-        alert("Select and copy the report if it wasn't copied.");
-    } catch(e) {
-        alert("Please copy the report manually.");
-    }
-}
-
-initialize();
 </script>
 
 </body>

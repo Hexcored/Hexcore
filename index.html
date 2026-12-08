@@ -1,537 +1,932 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HEXCORE 1.0 — Research Console</title>
+<title>HEXCORE 1.1</title>
+
 <style>
-:root{color-scheme:dark;--bg:#090a12;--panel:#111321;--line:#272b43;--text:#edf0ff;--muted:#9aa2bd;--purple:#a78bfa;--green:#69e3ad;--yellow:#f5ca72;--red:#ff7d91}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 20% 0%,#21163e 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:980px;margin:auto;padding:24px 16px 60px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-weight:900;letter-spacing:.18em;color:var(--purple);font-size:13px}
-.version{color:var(--muted);font-size:12px}
-h1{font-size:clamp(28px,6vw,44px);margin:14px 0 4px;letter-spacing:-.04em}
-h1 span{color:var(--purple)}
-.sub{color:var(--muted);margin:0 0 20px}
-.notice{border:1px solid #5c4a28;background:#241d11;padding:13px 15px;border-radius:12px;color:#f6dfb0;margin:18px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.card{background:linear-gradient(160deg,#15182a,#10121d);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
-.card h2{font-size:15px;margin:0 0 10px}
-.big{font-size:24px;font-weight:800}
-.muted{color:var(--muted);font-size:13px}
-button{background:#282044;color:white;border:1px solid #55427f;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
-button:disabled{opacity:.45;cursor:wait}
-.secondary{background:#171a29;border-color:var(--line)}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-weight:600}
-.badge{font-weight:800}
-.PASS{color:var(--green)}
-.WARN{color:var(--yellow)}
-.FAIL{color:var(--red)}
-.INFO{color:var(--purple)}
-#log{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 ui-monospace,monospace;color:#cbd1e8;max-height:260px;overflow:auto}
-textarea{width:100%;background:#090b14;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit}
-label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}
-footer{margin-top:28px;color:var(--muted);font-size:12px}
+:root {
+  color-scheme: dark;
+  --bg:#090a12;
+  --panel:#131525;
+  --border:#292d46;
+  --purple:#a78bfa;
+  --green:#65e6ad;
+  --yellow:#f5ca72;
+  --red:#ff718b;
+  --text:#edf0ff;
+  --muted:#969fba;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:radial-gradient(ellipse at top,#24163d,var(--bg) 55%);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+main {
+  max-width:1000px;
+  margin:auto;
+  padding:22px 15px 60px;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.brand {
+  color:var(--purple);
+  font-weight:bold;
+  letter-spacing:4px;
+}
+
+.version {
+  color:var(--muted);
+  font-size:12px;
+}
+
+h1 {
+  font-size:38px;
+  margin:25px 0 5px;
+}
+
+h1 span {color:var(--purple)}
+
+.subtitle {
+  color:var(--muted);
+  margin-bottom:25px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:17px;
+  margin:13px 0;
+}
+
+.card h2 {
+  font-size:16px;
+  margin-top:0;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:12px;
+}
+
+.stat {
+  font-size:25px;
+  font-weight:bold;
+  margin:8px 0;
+}
+
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
+
+button {
+  background:#30204e;
+  color:white;
+  border:1px solid #694a9b;
+  border-radius:9px;
+  padding:12px 15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.4;
+}
+
+.secondary {
+  background:#171a29;
+  border-color:var(--border);
+}
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:15px 0;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+
+td,th {
+  text-align:left;
+  padding:10px 6px;
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
+}
+
+th {color:var(--muted)}
+
+.PASS {color:var(--green)}
+.WARN {color:var(--yellow)}
+.FAIL {color:var(--red)}
+.INFO {color:var(--purple)}
+
+#progress {
+  height:7px;
+  background:#25283b;
+  border-radius:10px;
+  overflow:hidden;
+  margin:15px 0;
+}
+
+#bar {
+  width:0%;
+  height:100%;
+  background:var(--purple);
+  transition:width .2s;
+}
+
+#log {
+  max-height:280px;
+  overflow:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font:12px/1.6 monospace;
+}
+
+textarea {
+  width:100%;
+  background:#090b14;
+  color:white;
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:10px;
+}
+
+.notice {
+  border:1px solid #65512e;
+  background:#241d12;
+  color:#f5dfb2;
+  padding:13px;
+  border-radius:10px;
+  font-size:13px;
+}
+
+footer {
+  color:var(--muted);
+  font-size:12px;
+  margin-top:30px;
+}
 </style>
 </head>
+
 <body>
 <main>
 
-<div class="top">
-<div class="brand">HEXCORE / SECURITY RESEARCH</div>
-<div class="version">BUILD 1.0.0 · SAFE DIAGNOSTIC PROFILE</div>
-</div>
+<header>
+  <div class="brand">HEXCORE / RESEARCH</div>
+  <div class="version">VERSION 1.1.0</div>
+</header>
 
-<h1>Research <span>Console</span></h1>
-<p class="sub">PS4 Slim · firmware target 14.04 · evidence-first diagnostics</p>
+<h1>Memory <span>& Timing</span></h1>
+<p class="subtitle">
+PS4 Slim · Firmware 14.04 · Research Diagnostics
+</p>
 
 <div class="notice">
-<b>Scope boundary:</b> This page runs ordinary browser JavaScript only.
-It does not access the PS4 kernel, invoke privileged system calls,
-exploit WebKit, or test kernel memory.
-A browser result cannot establish kernel vulnerability or GoldHEN compatibility.
+Tests run inside the browser sandbox. They do not access kernel
+memory, privileged system calls, or protected operating-system
+interfaces. Memory limits are deliberately conservative.
 </div>
 
 <div class="grid">
 
 <section class="card">
-<div class="muted">DETECTED PLATFORM</div>
-<div class="big" id="platform">Checking…</div>
-<div class="muted" id="ua"></div>
+<div class="muted">PLATFORM</div>
+<div class="stat" id="platform">Detecting</div>
+<div class="muted" id="firmware">Firmware unknown</div>
 </section>
 
 <section class="card">
-<div class="muted">FIRMWARE STRING</div>
-<div class="big" id="firmware">Unknown</div>
-<div class="muted">User-agent-derived; not kernel build identification.</div>
+<div class="muted">MEMORY INFORMATION</div>
+<div class="stat" id="memory">Unavailable</div>
+<div class="muted">Browser-reported estimate, if exposed.</div>
 </section>
 
 <section class="card">
-<div class="muted">TEST SESSION</div>
-<div class="big" id="session">Ready</div>
-<div class="muted" id="lastRun">No run yet</div>
+<div class="muted">TEST STATUS</div>
+<div class="stat" id="status">READY</div>
+<div class="muted" id="testCount">0 tests completed</div>
 </section>
 
 </div>
 
 <div class="actions">
-<button id="run">RUN SAFE DIAGNOSTICS</button>
+<button id="run">START FULL DIAGNOSTICS</button>
+<button class="secondary" id="stop">STOP TESTS</button>
 <button class="secondary" id="export">EXPORT REPORT</button>
-<button class="secondary" id="clear">CLEAR LOCAL LOG</button>
+</div>
+
+<div id="progress">
+<div id="bar"></div>
 </div>
 
 <section class="card">
-<h2>Diagnostic results</h2>
+<h2>Diagnostic Results</h2>
+
 <table>
 <thead>
-<tr><th>TEST</th><th>RESULT</th><th>DETAIL</th></tr>
+<tr>
+<th>TEST</th>
+<th>RESULT</th>
+<th>DETAILS</th>
+</tr>
 </thead>
 <tbody id="results">
-<tr><td colspan="3" class="muted">Run diagnostics to populate results.</td></tr>
+<tr>
+<td colspan="3" class="muted">Waiting for diagnostics.</td>
+</tr>
 </tbody>
 </table>
 </section>
 
 <section class="card">
-<h2>Research observations</h2>
-<p class="muted">
-Record only repeatable behavior. Do not label an anomaly a vulnerability
-without independent reproduction and technical evidence.
-</p>
+<h2>Live Research Log</h2>
+<div id="log">Hexcore initialized.</div>
+</section>
 
-<label for="observation">Observation / reproduction notes</label>
-<textarea id="observation" rows="4" placeholder="What happened? Expected vs actual behavior, steps, repeat count…"></textarea>
+<section class="card">
+<h2>Research Observations</h2>
+
+<textarea id="observation" rows="4"
+placeholder="Record unusual behavior, repeat counts, crashes or timing differences..."></textarea>
 
 <div class="actions">
-<button id="saveNote">SAVE OBSERVATION</button>
+<button id="save">SAVE OBSERVATION</button>
 </div>
 
-<div id="log">No observations recorded.</div>
+<div id="observations" class="muted"></div>
 </section>
 
 <section class="card">
-<h2>Kernel research status</h2>
+<h2>Kernel Research Status</h2>
+
 <table>
-<tbody>
-<tr><th>Kernel version/build</th><td>Not exposed to browser JavaScript</td></tr>
-<tr><th>Kernel memory</th><td>Not accessible from this page</td></tr>
-<tr><th>Kernel vulnerability status</th><td>Unknown; requires separate verified research</td></tr>
-<tr><th>Public firmware 14.04 status</th><td>No public userland or kernel exploit listed in the reviewed exploit chart as of this research snapshot.</td></tr>
-</tbody>
+<tr>
+<th>Kernel version</th>
+<td>Not exposed</td>
+</tr>
+<tr>
+<th>Kernel memory</th>
+<td>Not accessible</td>
+</tr>
+<tr>
+<th>Kernel system calls</th>
+<td>Not tested</td>
+</tr>
+<tr>
+<th>Vulnerability status</th>
+<td>Unknown</td>
+</tr>
 </table>
+
 <p class="muted">
-Research snapshot: PS4 Developer Wiki and ConsoleMods exploit chart.
-Community-maintained sources can change; verify dates and primary implementation evidence.
+Browser measurements are not kernel measurements.
+An unusual result requires independent verification.
 </p>
 </section>
 
 <footer>
-HEXCORE is an independent research dashboard.
-Tests are bounded and non-destructive.
-Results describe browser capabilities only, not system security.
+HEXCORE 1.1.0 — Memory and Timing Research Suite
 </footer>
 
 </main>
 
 <script>
-(()=>{
-'use strict';
+"use strict";
 
-const $=id=>document.getElementById(id);
-const rows=[];
-const ua=navigator.userAgent||'';
+const $ = id => document.getElementById(id);
 
-const fw=(ua.match(/PlayStation 4\/([0-9.]+)/)||[])[1]||'Not detected';
+const results = [];
+const errors = [];
 
-$('platform').textContent=/PlayStation 4/i.test(ua)?'PlayStation 4':'Unknown / Other';
-$('firmware').textContent=fw;
-$('ua').textContent=ua||'User agent unavailable';
-$('session').textContent='Ready';
+let stopped = false;
+let running = false;
 
-const stored=()=>{
-try{return JSON.parse(localStorage.getItem('hexcore10_log')||'[]')}
-catch(_){return []}
-};
+const ua = navigator.userAgent || "";
 
-function add(name,status,detail){
-rows.push({name,status,detail,time:new Date().toISOString()});
-render();
+const firmware =
+  (ua.match(/PlayStation 4\/([0-9.]+)/) || [])[1]
+  || "Unknown";
+
+$("platform").textContent =
+  /PlayStation 4/i.test(ua) ? "PlayStation 4" : "Unknown";
+
+$("firmware").textContent = "Firmware " + firmware;
+
+function log(message) {
+  const box = $("log");
+  box.textContent += "\n" + new Date().toLocaleTimeString()
+    + " | " + message;
+  box.scrollTop = box.scrollHeight;
 }
 
-function render(){
-$('results').innerHTML=rows.map(r=>
-`<tr><td>${esc(r.name)}</td><td class="badge ${r.status}">${r.status}</td><td>${esc(r.detail)}</td></tr>`
-).join('');
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
 }
 
-function esc(s){
-return String(s).replace(/[&<>"']/g,c=>({
-'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-}[c]));
+function addResult(name, status, detail) {
+  results.push({
+    name,
+    status,
+    detail,
+    timestamp:new Date().toISOString()
+  });
+
+  const row = document.createElement("tr");
+
+  row.innerHTML =
+    "<td>" + escapeHTML(name) + "</td>" +
+    '<td class="' + status + '">' + status + "</td>" +
+    "<td>" + escapeHTML(detail) + "</td>";
+
+  $("results").appendChild(row);
+
+  $("testCount").textContent =
+    results.length + " tests completed";
+
+  $("bar").style.width =
+    Math.min(100, results.length / 20 * 100) + "%";
 }
 
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function execute(name, callback) {
+  if (stopped) return;
 
-async function test(name,fn){
-try{
-const d=await fn();
-add(name,'PASS',d);
-}catch(e){
-add(name,'WARN',String(e&&e.message||e));
-}
-}
+  log("Starting: " + name);
 
-async function memoryTest(){
-const sizes=[1,2,4,8,16];
-const total=[];
+  try {
+    const detail = await callback();
 
-for(const mb of sizes){
-const n=mb*1024*1024;
-const a=new Uint8Array(n);
+    addResult(name, "PASS", detail);
 
-for(let i=0;i<n;i+=4093){
-a[i]=(i/4093)%251;
-}
+    log("Completed: " + name);
 
-let ok=true;
+  } catch(error) {
 
-for(let i=0;i<n;i+=4093){
-if(a[i]!==((i/4093)%251)){
-ok=false;
-break;
-}
+    errors.push({
+      test:name,
+      message:String(error)
+    });
+
+    addResult(name, "WARN", String(error));
+
+    log("Warning: " + name + " - " + error);
+  }
 }
 
-if(!ok)throw Error(mb+' MB integrity mismatch');
-total.push(mb+'MB');
+function checkStop() {
+  if (stopped) throw Error("Test sequence stopped by user.");
 }
 
-return 'Integrity verified at '+total.join(', ')+'; temporary buffers released.';
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-async function cryptoTest(){
-if(!crypto||!crypto.subtle){
-throw Error('SubtleCrypto unavailable');
+/* MEMORY INFORMATION */
+
+function memoryInformation() {
+
+  if (performance.memory) {
+
+    const m = performance.memory;
+
+    $("memory").textContent =
+      Math.round(m.usedJSHeapSize / 1048576) + " MB";
+
+    return {
+      used:m.usedJSHeapSize,
+      total:m.totalJSHeapSize,
+      limit:m.jsHeapSizeLimit
+    };
+  }
+
+  $("memory").textContent = "Not exposed";
+
+  return null;
 }
 
-const data=new TextEncoder().encode('Hexcore-14.04-known-answer');
+/* 1. MEMORY ALLOCATION */
 
-const digest=await crypto.subtle.digest('SHA-256',data);
+async function memoryAllocation() {
 
-const hex=[...new Uint8Array(digest)]
-.map(x=>x.toString(16).padStart(2,'0')).join('');
+  const sizes = [1, 2, 4, 8, 16];
+  const results = [];
 
-const second=await crypto.subtle.digest('SHA-256',data);
+  for (const size of sizes) {
 
-const hex2=[...new Uint8Array(second)]
-.map(x=>x.toString(16).padStart(2,'0')).join('');
+    checkStop();
 
-if(hex!==hex2){
-throw Error('SHA-256 repeatability mismatch');
+    const bytes = size * 1024 * 1024;
+    const buffer = new Uint8Array(bytes);
+
+    for (let i = 0; i < bytes; i += 4093) {
+      buffer[i] = (i / 4093) % 251;
+    }
+
+    let verified = true;
+
+    for (let i = 0; i < bytes; i += 4093) {
+      if (buffer[i] !== (i / 4093) % 251) {
+        verified = false;
+        break;
+      }
+    }
+
+    if (!verified) {
+      throw Error("Integrity mismatch at " + size + " MB");
+    }
+
+    results.push(size + " MB");
+
+    log("Verified allocation: " + size + " MB");
+
+    await delay(100);
+  }
+
+  return "Verified allocations: " + results.join(", ");
 }
 
-const random=new Uint8Array(16);
-crypto.getRandomValues(random);
+/* 2. REPEATED ALLOCATION */
 
-return 'SHA-256 digest repeatable; getRandomValues returned 16 bytes. Digest '+hex.slice(0,16)+'…';
+async function allocationCycles() {
+
+  const measurements = [];
+
+  for (let cycle = 1; cycle <= 3; cycle++) {
+
+    checkStop();
+
+    let buffer = new Uint8Array(4 * 1024 * 1024);
+
+    buffer.fill(cycle);
+
+    const valid = buffer[0] === cycle;
+
+    if (!valid) {
+      throw Error("Cycle integrity failure");
+    }
+
+    buffer = null;
+
+    measurements.push("Cycle " + cycle + " passed");
+
+    await delay(150);
+  }
+
+  return measurements.join("; ") +
+    ". Garbage collection is browser-controlled.";
 }
 
-async function indexedDBTest(){
+/* 3. ARRAYBUFFER */
 
-if(!('indexedDB'in window)||!indexedDB){
-throw Error('IndexedDB API unavailable');
+async function arrayBufferTest() {
+
+  const buffer = new ArrayBuffer(1024);
+  const view = new DataView(buffer);
+
+  view.setUint32(0, 0x48455843);
+
+  if (view.getUint32(0) !== 0x48455843) {
+    throw Error("DataView mismatch");
+  }
+
+  return "Binary read/write verified.";
 }
 
-const name='hexcore-temp-'+Date.now();
+/* 4. OBJECT CHURN */
 
-const db=await new Promise((resolve,reject)=>{
+async function objectTest() {
 
-let settled=false;
+  let objects = [];
 
-const timer=setTimeout(()=>{
-if(!settled){
-settled=true;
-reject(Error('open timed out after 4s'));
+  for (let i = 0; i < 25000; i++) {
+
+    objects.push({
+      id:i,
+      value:i * 2,
+      text:"hexcore"
+    });
+  }
+
+  const valid = objects[20000].value === 40000;
+
+  objects = null;
+
+  if (!valid) throw Error("Object integrity mismatch");
+
+  return "25,000 objects created and released.";
 }
-},4000);
 
-let req;
+/* 5. MEMORY ESTIMATE */
 
-try{
-req=indexedDB.open(name,1);
-}catch(e){
-clearTimeout(timer);
-reject(e);
-return;
+async function memoryEstimate() {
+
+  const before = memoryInformation();
+
+  await delay(200);
+
+  const after = memoryInformation();
+
+  if (!before || !after) {
+    throw Error("Browser does not expose heap measurements.");
+  }
+
+  return "Before: " +
+    Math.round(before.used / 1048576) +
+    " MB; after: " +
+    Math.round(after.used / 1048576) +
+    " MB. Measurements are estimates.";
 }
 
-req.onupgradeneeded=()=>{
-try{
-req.result.createObjectStore('probe');
-}catch(e){}
-};
+/* 6. TIMER RESOLUTION */
 
-req.onsuccess=()=>{
-if(!settled){
-settled=true;
-clearTimeout(timer);
-resolve(req.result);
+async function timerResolution() {
+
+  const differences = [];
+
+  for (let i = 0; i < 100; i++) {
+
+    const a = performance.now();
+    const b = performance.now();
+
+    const difference = b - a;
+
+    if (difference > 0) {
+      differences.push(difference);
+    }
+  }
+
+  if (!differences.length) {
+    return "No measurable timer difference; inconclusive.";
+  }
+
+  const min = Math.min(...differences);
+
+  return "Smallest observed positive difference: "
+    + min.toFixed(6) + " ms.";
 }
-};
 
-req.onerror=()=>{
-if(!settled){
-settled=true;
-clearTimeout(timer);
-reject(req.error||Error('open failed'));
+/* 7. TIMER DRIFT */
+
+async function timerDrift() {
+
+  const start = performance.now();
+
+  await delay(1000);
+
+  const elapsed = performance.now() - start;
+
+  return "Requested 1000 ms; observed "
+    + elapsed.toFixed(2) + " ms.";
 }
-};
 
-req.onblocked=()=>{
-if(!settled){
-settled=true;
-clearTimeout(timer);
-reject(Error('open blocked'));
+/* 8. INTERVAL JITTER */
+
+async function intervalJitter() {
+
+  const samples = [];
+
+  await new Promise(resolve => {
+
+    let last = performance.now();
+    let count = 0;
+
+    const timer = setInterval(() => {
+
+      const now = performance.now();
+
+      samples.push(now - last);
+
+      last = now;
+      count++;
+
+      if (count >= 15) {
+        clearInterval(timer);
+        resolve();
+      }
+
+    }, 50);
+
+  });
+
+  const average =
+    samples.reduce((a,b) => a+b,0) / samples.length;
+
+  const min = Math.min(...samples);
+  const max = Math.max(...samples);
+
+  return "Average: " + average.toFixed(2) +
+    " ms; minimum: " + min.toFixed(2) +
+    " ms; maximum: " + max.toFixed(2) + " ms.";
 }
-};
 
+/* 9. EXECUTION BENCHMARK */
+
+async function benchmark() {
+
+  let value = 0;
+
+  const start = performance.now();
+
+  for (let i = 0; i < 1000000; i++) {
+    value += i;
+  }
+
+  const elapsed = performance.now() - start;
+
+  if (value !== 499999500000) {
+    throw Error("Arithmetic verification failed");
+  }
+
+  return "1 million operations in "
+    + elapsed.toFixed(2) + " ms.";
+}
+
+/* 10. WORKER */
+
+async function workerTest() {
+
+  if (!window.Worker || !window.Blob) {
+    throw Error("Worker API unavailable");
+  }
+
+  const blob = new Blob([
+    "onmessage=e=>postMessage(e.data*2)"
+  ], {type:"text/javascript"});
+
+  const url = URL.createObjectURL(blob);
+
+  try {
+
+    return await new Promise((resolve,reject) => {
+
+      const worker = new Worker(url);
+
+      const timer = setTimeout(() => {
+        worker.terminate();
+        reject(Error("Worker timed out"));
+      },3000);
+
+      worker.onmessage = event => {
+
+        clearTimeout(timer);
+        worker.terminate();
+
+        if (event.data !== 84) {
+          reject(Error("Unexpected worker response"));
+        } else {
+          resolve("Worker execution verified.");
+        }
+      };
+
+      worker.onerror = event => {
+        clearTimeout(timer);
+        worker.terminate();
+        reject(Error(event.message || "Worker error"));
+      };
+
+      worker.postMessage(42);
+
+    });
+
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/* 11. CRYPTO */
+
+async function cryptoTest() {
+
+  if (!crypto || !crypto.subtle) {
+    throw Error("SubtleCrypto unavailable");
+  }
+
+  const input =
+    new TextEncoder().encode("HEXCORE-11-TEST");
+
+  const digest =
+    await crypto.subtle.digest("SHA-256",input);
+
+  const hex =
+    [...new Uint8Array(digest)]
+    .map(x=>x.toString(16).padStart(2,"0"))
+    .join("");
+
+  return "SHA-256 completed. Digest length: "
+    + hex.length + " hexadecimal characters.";
+}
+
+/* 12. STORAGE */
+
+async function storageTest() {
+
+  const key = "hexcore-temp-" + Date.now();
+
+  localStorage.setItem(key,"HEXCORE");
+
+  const result = localStorage.getItem(key);
+
+  localStorage.removeItem(key);
+
+  if (result !== "HEXCORE") {
+    throw Error("Storage integrity failure");
+  }
+
+  return "Temporary storage read/write/delete verified.";
+}
+
+/* 13. CANVAS */
+
+async function canvasTest() {
+
+  const canvas = document.createElement("canvas");
+
+  const context = canvas.getContext("2d");
+
+  if (!context) {
+    throw Error("Canvas 2D unavailable");
+  }
+
+  context.fillRect(0,0,100,100);
+
+  return "Canvas rendering completed.";
+}
+
+/* MAIN TEST SEQUENCE */
+
+async function runTests() {
+
+  if (running) return;
+
+  running = true;
+  stopped = false;
+
+  results.length = 0;
+  errors.length = 0;
+
+  $("results").innerHTML = "";
+  $("status").textContent = "RUNNING";
+
+  $("run").disabled = true;
+
+  log("================================");
+  log("HEXCORE 1.1 DIAGNOSTICS STARTED");
+  log("================================");
+
+  const tests = [
+    ["Memory allocation",memoryAllocation],
+    ["Repeated allocation cycles",allocationCycles],
+    ["ArrayBuffer integrity",arrayBufferTest],
+    ["Object creation and cleanup",objectTest],
+    ["Browser heap estimate",memoryEstimate],
+    ["Timer resolution",timerResolution],
+    ["Timer drift",timerDrift],
+    ["Interval jitter",intervalJitter],
+    ["JavaScript benchmark",benchmark],
+    ["Web Worker execution",workerTest],
+    ["Cryptography",cryptoTest],
+    ["Local Storage",storageTest],
+    ["Canvas rendering",canvasTest]
+  ];
+
+  for (const [name,fn] of tests) {
+
+    if (stopped) break;
+
+    await execute(name,fn);
+
+    await delay(100);
+  }
+
+  memoryInformation();
+
+  if (stopped) {
+    $("status").textContent = "STOPPED";
+  } else {
+    $("status").textContent = "COMPLETE";
+  }
+
+  $("run").disabled = false;
+  running = false;
+
+  log("DIAGNOSTICS FINISHED");
+}
+
+$("run").addEventListener("click",runTests);
+
+$("stop").addEventListener("click",() => {
+  stopped = true;
+  log("Stop requested. Current test will finish before stopping.");
 });
 
-try{
+$("export").addEventListener("click",() => {
 
-await new Promise((resolve,reject)=>{
-const tx=db.transaction('probe','readwrite');
-tx.objectStore('probe').put('ok','key');
-tx.oncomplete=resolve;
-tx.onerror=()=>reject(tx.error||Error('write failed'));
+  const report = {
+    product:"HEXCORE 1.1",
+    date:new Date().toISOString(),
+    userAgent:ua,
+    firmware:firmware,
+    scope:"Browser-only diagnostics",
+    results:results,
+    errors:errors
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(report,null,2)],
+    {type:"application/json"}
+  );
+
+  const link = document.createElement("a");
+
+  link.href = URL.createObjectURL(blob);
+  link.download = "hexcore-1.1-report.json";
+
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
 });
 
-const val=await new Promise((resolve,reject)=>{
-const tx=db.transaction('probe','readonly');
-const req=tx.objectStore('probe').get('key');
-req.onsuccess=()=>resolve(req.result);
-req.onerror=()=>reject(req.error);
+/* OBSERVATION LOG */
+
+function getObservations() {
+
+  try {
+    return JSON.parse(
+      localStorage.getItem("hexcore_observations") || "[]"
+    );
+  } catch(e) {
+    return [];
+  }
+}
+
+function displayObservations() {
+
+  const list = getObservations();
+
+  $("observations").textContent =
+    list.map((x,i)=>
+      (i+1)+". "+x.date+" — "+x.text
+    ).join("\n\n") || "No saved observations.";
+}
+
+$("save").addEventListener("click",() => {
+
+  const text = $("observation").value.trim();
+
+  if (!text) return;
+
+  const list = getObservations();
+
+  list.push({
+    date:new Date().toLocaleString(),
+    text:text
+  });
+
+  localStorage.setItem(
+    "hexcore_observations",
+    JSON.stringify(list)
+  );
+
+  $("observation").value = "";
+
+  displayObservations();
+
+  log("Research observation saved.");
 });
 
-if(val!=='ok')throw Error('readback mismatch');
+displayObservations();
 
-}finally{
-db.close();
-}
+memoryInformation();
 
-await new Promise(resolve=>{
-const req=indexedDB.deleteDatabase(name);
-req.onsuccess=req.onerror=req.onblocked=()=>resolve();
-setTimeout(resolve,1500);
-});
+log("HEXCORE 1.1 READY");
 
-return 'Temporary database create/write/read/delete completed.';
-}
-
-async function workerTest(){
-
-if(!window.Worker||!window.Blob||!URL.createObjectURL){
-throw Error('Worker prerequisites unavailable');
-}
-
-const blob=new Blob([
-'onmessage=e=>postMessage(e.data*2)'
-],{type:'text/javascript'});
-
-const url=URL.createObjectURL(blob);
-
-try{
-
-return await new Promise((resolve,reject)=>{
-
-const w=new Worker(url);
-
-const t=setTimeout(()=>{
-w.terminate();
-reject(Error('worker timed out'));
-},3000);
-
-w.onmessage=e=>{
-clearTimeout(t);
-w.terminate();
-
-if(e.data!==84){
-reject(Error('unexpected response '+e.data));
-}else{
-resolve('Worker round-trip returned 84.');
-}
-};
-
-w.onerror=e=>{
-clearTimeout(t);
-w.terminate();
-reject(Error(e.message||'worker error'));
-};
-
-w.postMessage(42);
-
-});
-
-}finally{
-URL.revokeObjectURL(url);
-}
-}
-
-async function timerTest(){
-
-const samples=[];
-
-for(let i=0;i<5;i++){
-const a=performance.now();
-await wait(50);
-samples.push(performance.now()-a);
-}
-
-const min=Math.min(...samples);
-const max=Math.max(...samples);
-
-return '5 async 50ms samples; observed '+samples.map(x=>x.toFixed(2)+'ms').join(', ')+'. Range '+(max-min).toFixed(2)+'ms.';
-}
-
-async function run(){
-
-$('run').disabled=true;
-rows.length=0;
-
-$('session').textContent='Running';
-$('lastRun').textContent=new Date().toLocaleString();
-
-add('Environment','INFO','UA firmware string '+fw+'; not kernel identification.');
-
-await test('Typed-array memory integrity (max 16 MB)',memoryTest);
-
-await test('ArrayBuffer / DataView',async()=>{
-const b=new ArrayBuffer(16);
-const v=new DataView(b);
-v.setUint32(0,0x48435831);
-
-if(v.getUint32(0)!==0x48435831){
-throw Error('round-trip mismatch');
-}
-
-return '32-bit marker round-trip verified.';
-});
-
-await test('SHA-256 / random API',cryptoTest);
-
-await test('IndexedDB temporary CRUD',indexedDBTest);
-
-await test('Web Worker execution',workerTest);
-
-await test('Asynchronous timer sampling',timerTest);
-
-await test('Local Storage temporary round-trip',async()=>{
-const k='hc-temp-'+Date.now();
-
-localStorage.setItem(k,'ok');
-
-const v=localStorage.getItem(k);
-
-localStorage.removeItem(k);
-
-if(v!=='ok')throw Error('round-trip mismatch');
-
-return 'Temporary value read back and removed.';
-});
-
-await test('Canvas 2D',async()=>{
-const c=document.createElement('canvas');
-const x=c.getContext('2d');
-
-if(!x)throw Error('2D context unavailable');
-
-x.fillRect(0,0,8,8);
-
-return '2D context created and draw call completed.';
-});
-
-add('Kernel visibility','INFO','Not testable from ordinary browser JavaScript; no kernel probe was attempted.');
-
-$('session').textContent='Complete';
-$('run').disabled=false;
-}
-
-$('run').addEventListener('click',run);
-
-$('export').addEventListener('click',()=>{
-
-const report={
-product:'Hexcore 1.0',
-created:new Date().toISOString(),
-ua,
-firmware_user_agent:fw,
-scope:'Browser-only safe diagnostics; no kernel access or exploit testing.',
-results:rows,
-observations:stored()
-};
-
-const blob=new Blob([JSON.stringify(report,null,2)],{
-type:'application/json'
-});
-
-const a=document.createElement('a');
-
-a.href=URL.createObjectURL(blob);
-a.download='hexcore-1.0-report.json';
-a.click();
-
-setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-
-});
-
-$('saveNote').addEventListener('click',()=>{
-
-const v=$('observation').value.trim();
-
-if(!v)return;
-
-const list=stored();
-
-list.push({
-time:new Date().toISOString(),
-text:v
-});
-
-localStorage.setItem('hexcore10_log',JSON.stringify(list));
-
-$('observation').value='';
-
-showLog();
-
-});
-
-$('clear').addEventListener('click',()=>{
-
-if(confirm('Clear Hexcore local observations?')){
-localStorage.removeItem('hexcore10_log');
-showLog();
-}
-
-});
-
-function showLog(){
-
-const list=stored();
-
-$('log').textContent=list.length
-?list.map((x,i)=>`[${i+1}] ${x.time}\n${x.text}`).join('\n\n')
-:'No observations recorded.';
-
-}
-
-showLog();
-
-})();
 </script>
+
 </body>
 </html>

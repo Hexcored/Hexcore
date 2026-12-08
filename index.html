@@ -1,13 +1,151 @@
-<!doctype html>
+<!DOCTYPE html>
 <html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080b10">
+<meta charset="UTF-8">
+<title>HEXCORE 0.3</title>
 
-<title>HEXCORE | PS4 Browser Diagnostics</title>
+<style>
+body {
+    background: #080b10;
+    color: #e8edf5;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 25px;
+}
 
-<link rel="stylesheet" href="./style.css">
+.wrap {
+    width: 90%;
+    max-width: 1000px;
+    margin: auto;
+}
+
+header {
+    border-bottom: 1px solid #242d3b;
+    padding-bottom: 20px;
+    margin-bottom: 35px;
+}
+
+.logo {
+    display: inline-block;
+    background: #182536;
+    border: 1px solid #355477;
+    color: #66baff;
+    padding: 12px;
+    font-weight: bold;
+    font-size: 22px;
+    margin-right: 15px;
+}
+
+h1 {
+    display: inline-block;
+    font-size: 30px;
+    letter-spacing: 5px;
+    margin: 0;
+}
+
+.tag {
+    color: #629acb;
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
+
+.intro {
+    margin-bottom: 30px;
+}
+
+.intro h2 {
+    font-size: 32px;
+}
+
+.intro p {
+    color: #8996a8;
+    line-height: 1.7;
+}
+
+.card {
+    background: #101722;
+    border: 1px solid #263448;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+h3 {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #73baff;
+}
+
+label {
+    display: block;
+    margin: 20px 0 10px;
+    color: #8996a8;
+}
+
+input {
+    background: #080b10;
+    border: 1px solid #35465d;
+    color: white;
+    padding: 13px;
+    width: 90%;
+    font-size: 16px;
+}
+
+button {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-top: 20px;
+    background: #173a5d;
+    border: 1px solid #438ac5;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:focus {
+    background: #285e8d;
+    outline: 2px solid #83c7ff;
+}
+
+.secondary {
+    background: #18202d;
+    border-color: #35465d;
+}
+
+.result {
+    padding: 12px;
+    border-bottom: 1px solid #263448;
+    color: #b9c8d9;
+    font-size: 13px;
+}
+
+.good {
+    color: #65d9a0;
+}
+
+.bad {
+    color: #ff7777;
+}
+
+#report {
+    width: 95%;
+    height: 150px;
+    margin-top: 15px;
+    background: #080b10;
+    color: #a8c9e8;
+    border: 1px solid #35465d;
+}
+
+footer {
+    color: #536477;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-align: center;
+    margin-top: 45px;
+}
+</style>
 </head>
 
 <body>
@@ -16,60 +154,177 @@
 
 <header>
 <div class="logo">HX</div>
-
-<div class="brand">
-<div class="tag">PLAYSTATION 4 / BROWSER RESEARCH</div>
 <h1>HEXCORE</h1>
-</div>
-
-<div class="version">PS4 BUILD 0.2</div>
+<p class="tag">PLAYSTATION BROWSER RESEARCH</p>
 </header>
 
-<section class="intro">
-<div class="tag">FIRMWARE RESEARCH ENVIRONMENT</div>
-<h2>Browser diagnostics<span>.</span></h2>
+<div class="intro">
+<div class="tag">SYSTEM ENVIRONMENT  /  14.04</div>
+
+<h2>Browser diagnostics.</h2>
+
 <p>
-Lightweight compatibility checks designed for the PS4 browser.
-This page does not exploit the console or modify system memory.
+HEXCORE is a lightweight browser research
+environment designed for PlayStation 4.
 </p>
-</section>
-
-<section class="card">
-<h3>TEST CONFIGURATION</h3>
-
-<label for="firmware">Firmware label</label>
-
-<input id="firmware" type="text" value="14.04">
-
-<button id="run">RUN BROWSER TESTS</button>
-</section>
-
-<section class="card">
-
-<div class="resultHead">
-<h3>TEST RESULTS</h3>
-<span id="state">READY</span>
 </div>
 
-<div id="results">
-<p class="muted">Waiting for test run.</p>
-</div>
+<div class="card">
 
-<button id="export" class="secondary" disabled="disabled">
-SHOW REPORT
+<h3>CONFIGURATION</h3>
+
+<label>Target firmware</label>
+
+<input id="firmware" value="14.04">
+
+<button id="run" onclick="runTests()">
+INITIALIZE DIAGNOSTICS
 </button>
 
-<textarea id="report" readonly="readonly" style="display:none"></textarea>
+</div>
 
-</section>
+<div class="card">
+
+<h3>DIAGNOSTIC RESULTS</h3>
+
+<div id="status" class="result">
+SYSTEM READY
+</div>
+
+<div id="results"></div>
+
+<button class="secondary"
+onclick="showReport()">
+GENERATE REPORT
+</button>
+
+<textarea id="report"
+readonly="readonly"
+style="display:none"></textarea>
+
+</div>
 
 <footer>
-HEXCORE // SAFE BROWSER DIAGNOSTICS // 0.2
+HEXCORE 0.3 // WEBKIT RESEARCH
 </footer>
 
 </div>
 
-<script src="./diagnostics.js"></script>
+<script type="text/javascript">
+
+var reportText = "";
+
+function addResult(name, success, detail) {
+
+    var results = document.getElementById("results");
+
+    var row = document.createElement("div");
+
+    row.className = "result";
+
+    row.innerHTML =
+        '<span class="' +
+        (success ? "good" : "bad") +
+        '">' +
+        (success ? "[ PASS ] " : "[ FAIL ] ") +
+        '</span>' +
+        name + " - " + detail;
+
+    results.appendChild(row);
+
+    reportText +=
+        name + ": " + detail + "\n";
+}
+
+function runTests() {
+
+    var results = document.getElementById("results");
+
+    results.innerHTML = "";
+
+    reportText = "";
+
+    document.getElementById("status").innerHTML =
+        "RUNNING DIAGNOSTICS";
+
+    addResult(
+        "JavaScript",
+        true,
+        "Execution successful"
+    );
+
+    addResult(
+        "DOM",
+        !!document.getElementById("run"),
+        "Document object model"
+    );
+
+    addResult(
+        "User Agent",
+        !!navigator.userAgent,
+        navigator.userAgent
+    );
+
+    addResult(
+        "Firmware Label",
+        true,
+        document.getElementById("firmware").value
+    );
+
+    addResult(
+        "Browser Engine",
+        !!window.WebKitPoint ||
+        navigator.userAgent.indexOf("AppleWebKit") !== -1,
+        "WebKit identification"
+    );
+
+    var storageOK = false;
+
+    try {
+
+        localStorage.setItem(
+            "hexcore_test",
+            "working"
+        );
+
+        storageOK =
+            localStorage.getItem("hexcore_test") === "working";
+
+        localStorage.removeItem("hexcore_test");
+
+    } catch(e) {
+
+        storageOK = false;
+
+    }
+
+    addResult(
+        "Local Storage",
+        storageOK,
+        storageOK ? "Available" : "Unavailable"
+    );
+
+    document.getElementById("status").innerHTML =
+        "DIAGNOSTICS COMPLETE";
+
+}
+
+function showReport() {
+
+    var report = document.getElementById("report");
+
+    report.style.display = "block";
+
+    report.value =
+        "HEXCORE 0.3\n" +
+        "PS4 BROWSER DIAGNOSTICS\n\n" +
+        reportText +
+        "\nUSER AGENT:\n" +
+        navigator.userAgent;
+
+}
+
+</script>
 
 </body>
 </html>

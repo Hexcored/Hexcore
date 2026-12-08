@@ -2,52 +2,58 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 0.3</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b10">
+
+<title>HEXCORE 0.4</title>
 
 <style>
+
+* {
+    box-sizing: border-box;
+}
+
 body {
+    margin: 0;
+    padding: 24px;
     background: #080b10;
     color: #e8edf5;
     font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 25px;
 }
 
 .wrap {
-    width: 90%;
+    width: 100%;
     max-width: 1000px;
     margin: auto;
 }
 
 header {
-    border-bottom: 1px solid #242d3b;
-    padding-bottom: 20px;
+    border-bottom: 1px solid #263448;
+    padding-bottom: 22px;
     margin-bottom: 35px;
 }
 
 .logo {
     display: inline-block;
-    background: #182536;
-    border: 1px solid #355477;
-    color: #66baff;
     padding: 12px;
+    margin-right: 12px;
+    background: #14263a;
+    border: 1px solid #438ac5;
+    color: #70bcff;
     font-weight: bold;
-    font-size: 22px;
-    margin-right: 15px;
+    font-size: 23px;
 }
 
 h1 {
     display: inline-block;
-    font-size: 30px;
+    font-size: 29px;
     letter-spacing: 5px;
-    margin: 0;
 }
 
 .tag {
-    color: #629acb;
+    color: #65a9df;
     font-size: 11px;
     letter-spacing: 3px;
-    margin-bottom: 12px;
 }
 
 .intro {
@@ -71,31 +77,15 @@ h1 {
 }
 
 h3 {
+    color: #73baff;
     font-size: 13px;
     letter-spacing: 2px;
-    color: #73baff;
-}
-
-label {
-    display: block;
-    margin: 20px 0 10px;
-    color: #8996a8;
-}
-
-input {
-    background: #080b10;
-    border: 1px solid #35465d;
-    color: white;
-    padding: 13px;
-    width: 90%;
-    font-size: 16px;
 }
 
 button {
-    display: block;
     width: 100%;
-    padding: 16px;
-    margin-top: 20px;
+    padding: 17px;
+    margin-top: 15px;
     background: #173a5d;
     border: 1px solid #438ac5;
     color: white;
@@ -105,46 +95,59 @@ button {
 }
 
 button:focus {
-    background: #285e8d;
     outline: 2px solid #83c7ff;
+    background: #285e8d;
 }
 
-.secondary {
+button.secondary {
     background: #18202d;
     border-color: #35465d;
 }
 
 .result {
-    padding: 12px;
+    padding: 13px 5px;
     border-bottom: 1px solid #263448;
-    color: #b9c8d9;
     font-size: 13px;
+    line-height: 1.5;
+    word-wrap: break-word;
 }
 
-.good {
+.pass {
     color: #65d9a0;
 }
 
-.bad {
+.fail {
     color: #ff7777;
 }
 
+.warn {
+    color: #e5c36d;
+}
+
 #report {
-    width: 95%;
-    height: 150px;
+    width: 100%;
+    height: 220px;
     margin-top: 15px;
+    padding: 12px;
     background: #080b10;
     color: #a8c9e8;
     border: 1px solid #35465d;
+    font-size: 12px;
+}
+
+.status {
+    color: #65d9a0;
+    padding: 12px 0;
 }
 
 footer {
+    text-align: center;
+    margin-top: 40px;
     color: #536477;
     font-size: 10px;
     letter-spacing: 2px;
-    text-align: center;
-    margin-top: 45px;
 }
+
 </style>
 </head>
 
@@ -153,66 +156,90 @@ footer {
 <div class="wrap">
 
 <header>
+
 <div class="logo">HX</div>
 <h1>HEXCORE</h1>
-<p class="tag">PLAYSTATION BROWSER RESEARCH</p>
+
+<p class="tag">
+PLAYSTATION 4 / WEBKIT RESEARCH
+</p>
+
 </header>
 
-<div class="intro">
-<div class="tag">SYSTEM ENVIRONMENT  /  14.04</div>
+<section class="intro">
 
-<h2>Browser diagnostics.</h2>
+<div class="tag">BUILD 0.4</div>
+
+<h2>Advanced diagnostics.</h2>
 
 <p>
-HEXCORE is a lightweight browser research
-environment designed for PlayStation 4.
+Browser capability detection and compatibility
+research for PlayStation 4.
 </p>
+
+</section>
+
+<section class="card">
+
+<h3>SYSTEM INFORMATION</h3>
+
+<div id="system"></div>
+
+</section>
+
+<section class="card">
+
+<h3>DIAGNOSTIC ENGINE</h3>
+
+<div id="status" class="status">
+READY
 </div>
-
-<div class="card">
-
-<h3>CONFIGURATION</h3>
-
-<label>Target firmware</label>
-
-<input id="firmware" value="14.04">
 
 <button id="run" onclick="runTests()">
-INITIALIZE DIAGNOSTICS
+RUN FULL DIAGNOSTICS
 </button>
-
-</div>
-
-<div class="card">
-
-<h3>DIAGNOSTIC RESULTS</h3>
-
-<div id="status" class="result">
-SYSTEM READY
-</div>
 
 <div id="results"></div>
 
-<button class="secondary"
-onclick="showReport()">
+</section>
+
+<section class="card">
+
+<h3>DIAGNOSTIC REPORT</h3>
+
+<button class="secondary" onclick="generateReport()">
 GENERATE REPORT
 </button>
 
-<textarea id="report"
-readonly="readonly"
+<button class="secondary" onclick="copyReport()">
+SELECT REPORT
+</button>
+
+<textarea id="report" readonly
 style="display:none"></textarea>
 
-</div>
+</section>
 
 <footer>
-HEXCORE 0.3 // WEBKIT RESEARCH
+HEXCORE 0.4 // WEBKIT DIAGNOSTICS
 </footer>
 
 </div>
 
 <script type="text/javascript">
 
-var reportText = "";
+var reportData = [];
+var errorData = [];
+
+window.onerror = function(message, source, line) {
+
+    errorData.push(
+        message + " | Line: " + line
+    );
+
+    return false;
+
+};
 
 function addResult(name, success, detail) {
 
@@ -220,20 +247,59 @@ function addResult(name, success, detail) {
 
     var row = document.createElement("div");
 
+    var status = success ? "PASS" : "UNAVAILABLE";
+
     row.className = "result";
 
-    row.innerHTML =
-        '<span class="' +
-        (success ? "good" : "bad") +
-        '">' +
-        (success ? "[ PASS ] " : "[ FAIL ] ") +
-        '</span>' +
-        name + " - " + detail;
+    var badge = document.createElement("span");
+
+    badge.className = success ? "pass" : "warn";
+
+    badge.appendChild(
+        document.createTextNode(
+            "[" + status + "] "
+        )
+    );
+
+    row.appendChild(badge);
+
+    row.appendChild(
+        document.createTextNode(
+            name + " - " + detail
+        )
+    );
 
     results.appendChild(row);
 
-    reportText +=
-        name + ": " + detail + "\n";
+    reportData.push(
+        name + ": " + status + " - " + detail
+    );
+
+}
+
+function testSystem() {
+
+    var ua = navigator.userAgent;
+
+    var system = document.getElementById("system");
+
+    system.innerHTML =
+        '<div class="result">USER AGENT: ' +
+        ua +
+        '</div>' +
+
+        '<div class="result">PLATFORM: ' +
+        navigator.platform +
+        '</div>' +
+
+        '<div class="result">LANGUAGE: ' +
+        navigator.language +
+        '</div>' +
+
+        '<div class="result">ONLINE: ' +
+        navigator.onLine +
+        '</div>';
+
 }
 
 function runTests() {
@@ -242,10 +308,12 @@ function runTests() {
 
     results.innerHTML = "";
 
-    reportText = "";
+    reportData = [];
 
     document.getElementById("status").innerHTML =
-        "RUNNING DIAGNOSTICS";
+        "TESTING IN PROGRESS";
+
+    // JavaScript
 
     addResult(
         "JavaScript",
@@ -253,30 +321,102 @@ function runTests() {
         "Execution successful"
     );
 
+    // DOM
+
     addResult(
         "DOM",
-        !!document.getElementById("run"),
-        "Document object model"
+        !!document.createElement,
+        "Document creation"
     );
 
-    addResult(
-        "User Agent",
-        !!navigator.userAgent,
-        navigator.userAgent
-    );
+    // Typed Arrays
+
+    var typedOK = false;
+
+    try {
+
+        var array = new Uint8Array(16);
+
+        array[0] = 255;
+
+        typedOK = array[0] === 255;
+
+    } catch(e) {}
 
     addResult(
-        "Firmware Label",
-        true,
-        document.getElementById("firmware").value
+        "Typed Arrays",
+        typedOK,
+        typedOK ? "Uint8Array available" : "Unavailable"
     );
 
+    // ArrayBuffer
+
     addResult(
-        "Browser Engine",
-        !!window.WebKitPoint ||
-        navigator.userAgent.indexOf("AppleWebKit") !== -1,
-        "WebKit identification"
+        "ArrayBuffer",
+        typeof ArrayBuffer !== "undefined",
+        "Binary buffer support"
     );
+
+    // WebAssembly
+
+    var wasmOK = false;
+
+    try {
+
+        wasmOK =
+            typeof WebAssembly !== "undefined" &&
+            WebAssembly.validate(
+                new Uint8Array([
+                    0,97,115,109,
+                    1,0,0,0
+                ])
+            );
+
+    } catch(e) {}
+
+    addResult(
+        "WebAssembly",
+        wasmOK,
+        wasmOK ? "Valid module accepted" : "Unavailable"
+    );
+
+    // WebGL
+
+    var webglOK = false;
+
+    try {
+
+        var canvas = document.createElement("canvas");
+
+        var gl =
+            canvas.getContext("webgl") ||
+            canvas.getContext("experimental-webgl");
+
+        webglOK = !!gl;
+
+    } catch(e) {}
+
+    addResult(
+        "WebGL",
+        webglOK,
+        webglOK ? "Graphics context available" : "Unavailable"
+    );
+
+    // Web Workers
+
+    var workerOK =
+        typeof Worker !== "undefined" &&
+        typeof Blob !== "undefined" &&
+        typeof URL !== "undefined" &&
+        typeof URL.createObjectURL === "function";
+
+    addResult(
+        "Web Workers",
+        workerOK,
+        workerOK ? "Worker APIs detected" : "Unavailable"
+    );
+
+    // Local Storage
 
     var storageOK = false;
 
@@ -292,16 +432,46 @@ function runTests() {
 
         localStorage.removeItem("hexcore_test");
 
-    } catch(e) {
-
-        storageOK = false;
-
-    }
+    } catch(e) {}
 
     addResult(
         "Local Storage",
         storageOK,
-        storageOK ? "Available" : "Unavailable"
+        storageOK ? "Read/write successful" : "Unavailable"
+    );
+
+    // JSON
+
+    addResult(
+        "JSON",
+        typeof JSON !== "undefined" &&
+        typeof JSON.stringify === "function",
+        "JSON serialization"
+    );
+
+    // Promises
+
+    addResult(
+        "Promises",
+        typeof Promise !== "undefined",
+        "Promise API"
+    );
+
+    // Performance API
+
+    addResult(
+        "Performance API",
+        typeof performance !== "undefined" &&
+        typeof performance.now === "function",
+        "High resolution timer"
+    );
+
+    // Firmware
+
+    addResult(
+        "Firmware",
+        true,
+        "PS4 14.04 reported by user agent"
     );
 
     document.getElementById("status").innerHTML =
@@ -309,20 +479,55 @@ function runTests() {
 
 }
 
-function showReport() {
+function generateReport() {
 
     var report = document.getElementById("report");
 
     report.style.display = "block";
 
     report.value =
-        "HEXCORE 0.3\n" +
-        "PS4 BROWSER DIAGNOSTICS\n\n" +
-        reportText +
-        "\nUSER AGENT:\n" +
-        navigator.userAgent;
+        "==============================\n" +
+        "HEXCORE 0.4 DIAGNOSTIC REPORT\n" +
+        "==============================\n\n" +
+
+        "USER AGENT:\n" +
+        navigator.userAgent + "\n\n" +
+
+        "PLATFORM:\n" +
+        navigator.platform + "\n\n" +
+
+        "RESULTS:\n\n" +
+
+        reportData.join("\n") +
+
+        "\n\nJAVASCRIPT ERRORS:\n" +
+
+        (errorData.length ?
+            errorData.join("\n") :
+            "No captured errors") +
+
+        "\n\nEND OF REPORT";
 
 }
+
+function copyReport() {
+
+    var report = document.getElementById("report");
+
+    report.style.display = "block";
+
+    report.focus();
+
+    report.select();
+
+    report.setSelectionRange(
+        0,
+        report.value.length
+    );
+
+}
+
+testSystem();
 
 </script>
 

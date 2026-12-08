@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080b10">
+<title>HEXCORE | PS4 Browser Diagnostics</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">HX</div>
+    <div class="brand"><div class="tag">PLAYSTATION 4 / BROWSER RESEARCH</div><h1>HEXCORE</h1></div>
+    <div class="version">PS4 BUILD 0.2</div>
+  </header>
+
+  <section class="intro">
+    <div class="tag">FIRMWARE RESEARCH ENVIRONMENT</div>
+    <h2>Browser diagnostics<span>.</span></h2>
+    <p>Lightweight compatibility checks designed for the PS4 browser. This page does not exploit the console or modify system memory.</p>
+  </section>
+
+  <section class="card">
+    <h3>TEST CONFIGURATION</h3>
+    <label for="firmware">Firmware label</label>
+    <input id="firmware" type="text" value="14.04">
+    <button id="run">RUN BROWSER TESTS</button>
+  </section>
+
+  <section class="card">
+    <div class="resultHead"><h3>TEST RESULTS</h3><span id="state">READY</span></div>
+    <div id="results"><p class="muted">Waiting for test run.</p></div>
+    <button id="export" class="secondary" disabled="disabled">SHOW REPORT</button>
+    <textarea id="report" readonly="readonly" style="display:none"></textarea>
+  </section>
+  <footer>HEXCORE // SAFE BROWSER DIAGNOSTICS // 0.2</footer>
+</div>
+<script src="assets/diagnostics.js"></script>
+</body>
+</html>

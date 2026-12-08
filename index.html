@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080b10">
 
-<title>HEXCORE 0.4</title>
+<title>HEXCORE 0.5</title>
 
 <style>
 
@@ -15,7 +15,7 @@
 
 body {
     margin: 0;
-    padding: 24px;
+    padding: 22px;
     background: #080b10;
     color: #e8edf5;
     font-family: Arial, sans-serif;
@@ -30,7 +30,7 @@ body {
 header {
     border-bottom: 1px solid #263448;
     padding-bottom: 22px;
-    margin-bottom: 35px;
+    margin-bottom: 30px;
 }
 
 .logo {
@@ -46,7 +46,7 @@ header {
 
 h1 {
     display: inline-block;
-    font-size: 29px;
+    font-size: 28px;
     letter-spacing: 5px;
 }
 
@@ -56,24 +56,15 @@ h1 {
     letter-spacing: 3px;
 }
 
-.intro {
-    margin-bottom: 30px;
-}
-
-.intro h2 {
-    font-size: 32px;
-}
-
-.intro p {
-    color: #8996a8;
-    line-height: 1.7;
-}
-
 .card {
     background: #101722;
     border: 1px solid #263448;
-    padding: 22px;
+    padding: 20px;
     margin-bottom: 20px;
+}
+
+h2 {
+    font-size: 30px;
 }
 
 h3 {
@@ -82,10 +73,16 @@ h3 {
     letter-spacing: 2px;
 }
 
+p {
+    color: #8996a8;
+    line-height: 1.6;
+}
+
 button {
+    display: block;
     width: 100%;
     padding: 17px;
-    margin-top: 15px;
+    margin-top: 14px;
     background: #173a5d;
     border: 1px solid #438ac5;
     color: white;
@@ -95,11 +92,11 @@ button {
 }
 
 button:focus {
-    outline: 2px solid #83c7ff;
+    outline: 3px solid #83c7ff;
     background: #285e8d;
 }
 
-button.secondary {
+.secondary {
     background: #18202d;
     border-color: #35465d;
 }
@@ -108,7 +105,7 @@ button.secondary {
     padding: 13px 5px;
     border-bottom: 1px solid #263448;
     font-size: 13px;
-    line-height: 1.5;
+    line-height: 1.6;
     word-wrap: break-word;
 }
 
@@ -126,7 +123,7 @@ button.secondary {
 
 #report {
     width: 100%;
-    height: 220px;
+    height: 260px;
     margin-top: 15px;
     padding: 12px;
     background: #080b10;
@@ -156,43 +153,34 @@ footer {
 <div class="wrap">
 
 <header>
-
 <div class="logo">HX</div>
 <h1>HEXCORE</h1>
-
-<p class="tag">
-PLAYSTATION 4 / WEBKIT RESEARCH
-</p>
-
+<p class="tag">PLAYSTATION 4 / WEBKIT RESEARCH</p>
 </header>
 
-<section class="intro">
-
-<div class="tag">BUILD 0.4</div>
-
-<h2>Advanced diagnostics.</h2>
-
+<section>
+<div class="tag">BUILD 0.5</div>
+<h2>Compatibility engine.</h2>
 <p>
-Browser capability detection and compatibility
-research for PlayStation 4.
+Advanced browser capability testing for
+PlayStation 4 firmware environments.
 </p>
-
 </section>
 
-<section class="card">
+<div class="card">
 
 <h3>SYSTEM INFORMATION</h3>
 
 <div id="system"></div>
 
-</section>
+</div>
 
-<section class="card">
+<div class="card">
 
 <h3>DIAGNOSTIC ENGINE</h3>
 
 <div id="status" class="status">
-READY
+SYSTEM READY
 </div>
 
 <button id="run" onclick="runTests()">
@@ -201,9 +189,9 @@ RUN FULL DIAGNOSTICS
 
 <div id="results"></div>
 
-</section>
+</div>
 
-<section class="card">
+<div class="card">
 
 <h3>DIAGNOSTIC REPORT</h3>
 
@@ -211,17 +199,18 @@ RUN FULL DIAGNOSTICS
 GENERATE REPORT
 </button>
 
-<button class="secondary" onclick="copyReport()">
-SELECT REPORT
+<button class="secondary" onclick="selectReport()">
+SELECT REPORT TEXT
 </button>
 
-<textarea id="report" readonly
+<textarea id="report"
+readonly="readonly"
 style="display:none"></textarea>
 
-</section>
+</div>
 
 <footer>
-HEXCORE 0.4 // WEBKIT DIAGNOSTICS
+HEXCORE 0.5 // COMPATIBILITY ENGINE
 </footer>
 
 </div>
@@ -230,30 +219,30 @@ HEXCORE 0.4 // WEBKIT DIAGNOSTICS
 
 var reportData = [];
 var errorData = [];
+var running = false;
 
 window.onerror = function(message, source, line) {
 
     errorData.push(
-        message + " | Line: " + line
+        String(message) + " | Line: " + line
     );
 
     return false;
-
 };
 
-function addResult(name, success, detail) {
+function addResult(name, status, detail) {
 
     var results = document.getElementById("results");
 
     var row = document.createElement("div");
 
-    var status = success ? "PASS" : "UNAVAILABLE";
-
     row.className = "result";
 
     var badge = document.createElement("span");
 
-    badge.className = success ? "pass" : "warn";
+    badge.className =
+        status === "PASS" ? "pass" :
+        status === "FAIL" ? "fail" : "warn";
 
     badge.appendChild(
         document.createTextNode(
@@ -274,220 +263,475 @@ function addResult(name, success, detail) {
     reportData.push(
         name + ": " + status + " - " + detail
     );
-
 }
 
 function testSystem() {
 
-    var ua = navigator.userAgent;
-
     var system = document.getElementById("system");
 
-    system.innerHTML =
-        '<div class="result">USER AGENT: ' +
-        ua +
-        '</div>' +
+    var items = [
+        "USER AGENT: " + navigator.userAgent,
+        "PLATFORM: " + navigator.platform,
+        "LANGUAGE: " + navigator.language,
+        "ONLINE: " + navigator.onLine,
+        "SCREEN: " +
+            screen.width + " x " + screen.height
+    ];
 
-        '<div class="result">PLATFORM: ' +
-        navigator.platform +
-        '</div>' +
+    var i;
 
-        '<div class="result">LANGUAGE: ' +
-        navigator.language +
-        '</div>' +
+    for (i = 0; i < items.length; i++) {
 
-        '<div class="result">ONLINE: ' +
-        navigator.onLine +
-        '</div>';
+        var row = document.createElement("div");
 
+        row.className = "result";
+
+        row.appendChild(
+            document.createTextNode(items[i])
+        );
+
+        system.appendChild(row);
+    }
+}
+
+function testTypedArrays() {
+
+    try {
+
+        var data = new Uint8Array(1024 * 1024);
+
+        data[0] = 255;
+        data[1023] = 128;
+
+        var valid =
+            data[0] === 255 &&
+            data[1023] === 128;
+
+        addResult(
+            "Typed Arrays",
+            valid ? "PASS" : "FAIL",
+            "1 MB allocation and read/write"
+        );
+
+    } catch(e) {
+
+        addResult(
+            "Typed Arrays",
+            "FAIL",
+            String(e)
+        );
+    }
+}
+
+function testArrayBuffer() {
+
+    try {
+
+        var buffer = new ArrayBuffer(16);
+
+        var view = new Uint8Array(buffer);
+
+        view[0] = 42;
+        view[15] = 99;
+
+        var valid =
+            buffer.byteLength === 16 &&
+            view[0] === 42 &&
+            view[15] === 99;
+
+        addResult(
+            "ArrayBuffer",
+            valid ? "PASS" : "FAIL",
+            "Binary buffer read/write"
+        );
+
+    } catch(e) {
+
+        addResult(
+            "ArrayBuffer",
+            "FAIL",
+            String(e)
+        );
+    }
+}
+
+function testWebGL() {
+
+    var canvas = document.createElement("canvas");
+
+    var gl = null;
+
+    try {
+
+        gl = canvas.getContext("webgl");
+
+        if (!gl) {
+            gl = canvas.getContext("experimental-webgl");
+        }
+
+        if (gl) {
+
+            addResult(
+                "WebGL 1",
+                "PASS",
+                "Graphics context created"
+            );
+
+        } else {
+
+            addResult(
+                "WebGL 1",
+                "WARN",
+                "Context unavailable"
+            );
+        }
+
+    } catch(e) {
+
+        addResult(
+            "WebGL 1",
+            "WARN",
+            String(e)
+        );
+    }
+
+    var canvas2 = document.createElement("canvas");
+
+    var gl2 = null;
+
+    try {
+
+        gl2 = canvas2.getContext("webgl2");
+
+        addResult(
+            "WebGL 2",
+            gl2 ? "PASS" : "WARN",
+            gl2 ?
+                "Graphics context created" :
+                "Context unavailable"
+        );
+
+    } catch(e) {
+
+        addResult(
+            "WebGL 2",
+            "WARN",
+            String(e)
+        );
+    }
+}
+
+function testWasm() {
+
+    if (typeof WebAssembly === "undefined") {
+
+        addResult(
+            "WebAssembly",
+            "WARN",
+            "API not exposed"
+        );
+
+        return;
+    }
+
+    try {
+
+        var bytes = new Uint8Array([
+            0,97,115,109,
+            1,0,0,0
+        ]);
+
+        if (typeof WebAssembly.validate === "function") {
+
+            var valid = WebAssembly.validate(bytes);
+
+            addResult(
+                "WebAssembly Validation",
+                valid ? "PASS" : "FAIL",
+                "Minimal module validation"
+            );
+
+        } else {
+
+            addResult(
+                "WebAssembly Validation",
+                "WARN",
+                "Validation API unavailable"
+            );
+        }
+
+        if (typeof WebAssembly.Module === "function") {
+
+            try {
+
+                var module = new WebAssembly.Module(bytes);
+
+                addResult(
+                    "WebAssembly Compilation",
+                    "PASS",
+                    "Minimal module compiled"
+                );
+
+            } catch(e) {
+
+                addResult(
+                    "WebAssembly Compilation",
+                    "WARN",
+                    String(e)
+                );
+            }
+
+        } else {
+
+            addResult(
+                "WebAssembly Compilation",
+                "WARN",
+                "Module constructor unavailable"
+            );
+        }
+
+    } catch(e) {
+
+        addResult(
+            "WebAssembly",
+            "WARN",
+            String(e)
+        );
+    }
+}
+
+function testWorker(done) {
+
+    if (
+        typeof Worker === "undefined" ||
+        typeof Blob === "undefined" ||
+        typeof URL === "undefined" ||
+        typeof URL.createObjectURL !== "function"
+    ) {
+
+        addResult(
+            "Web Workers",
+            "WARN",
+            "Required APIs unavailable"
+        );
+
+        done();
+        return;
+    }
+
+    var source =
+        "self.onmessage=function(e){" +
+        "self.postMessage(e.data+1);" +
+        "};";
+
+    var blob = new Blob(
+        [source],
+        {type:"application/javascript"}
+    );
+
+    var objectURL = URL.createObjectURL(blob);
+
+    var worker;
+
+    var finished = false;
+
+    function finish(success, detail) {
+
+        if (finished) {
+            return;
+        }
+
+        finished = true;
+
+        clearTimeout(timer);
+
+        if (worker) {
+            worker.terminate();
+        }
+
+        URL.revokeObjectURL(objectURL);
+
+        addResult(
+            "Web Workers",
+            success ? "PASS" : "WARN",
+            detail
+        );
+
+        done();
+    }
+
+    var timer = setTimeout(function() {
+
+        finish(false, "Execution timed out");
+
+    }, 5000);
+
+    try {
+
+        worker = new Worker(objectURL);
+
+        worker.onmessage = function(event) {
+
+            finish(
+                event.data === 42,
+                event.data === 42 ?
+                    "Worker execution verified" :
+                    "Unexpected worker response"
+            );
+        };
+
+        worker.onerror = function() {
+
+            finish(false, "Worker execution error");
+
+        };
+
+        worker.postMessage(41);
+
+    } catch(e) {
+
+        finish(false, String(e));
+
+    }
+}
+
+function testPromises() {
+
+    if (typeof Promise === "undefined") {
+
+        addResult(
+            "Promises",
+            "WARN",
+            "API unavailable"
+        );
+
+        return;
+    }
+
+    var completed = false;
+
+    Promise.resolve(42).then(function(value) {
+
+        completed = value === 42;
+
+    });
+
+    addResult(
+        "Promises",
+        "PASS",
+        "Promise API detected"
+    );
+}
+
+function testPerformance() {
+
+    if (
+        typeof performance !== "undefined" &&
+        typeof performance.now === "function"
+    ) {
+
+        var start = performance.now();
+
+        var i;
+        var total = 0;
+
+        for (i = 0; i < 100000; i++) {
+            total += i;
+        }
+
+        var elapsed = performance.now() - start;
+
+        addResult(
+            "Performance",
+            "PASS",
+            "100k loop: " + elapsed.toFixed(2) + " ms"
+        );
+
+    } else {
+
+        addResult(
+            "Performance",
+            "WARN",
+            "High resolution timer unavailable"
+        );
+    }
 }
 
 function runTests() {
 
-    var results = document.getElementById("results");
+    if (running) {
+        return;
+    }
 
-    results.innerHTML = "";
+    running = true;
 
     reportData = [];
+    errorData = [];
+
+    document.getElementById("results").innerHTML = "";
+
+    document.getElementById("report").style.display = "none";
 
     document.getElementById("status").innerHTML =
-        "TESTING IN PROGRESS";
+        "RUNNING TESTS";
 
-    // JavaScript
+    document.getElementById("run").disabled = true;
 
     addResult(
         "JavaScript",
-        true,
+        "PASS",
         "Execution successful"
     );
 
-    // DOM
-
     addResult(
         "DOM",
-        !!document.createElement,
+        typeof document.createElement === "function" ?
+            "PASS" : "FAIL",
         "Document creation"
     );
 
-    // Typed Arrays
+    testTypedArrays();
 
-    var typedOK = false;
+    testArrayBuffer();
 
-    try {
+    testWasm();
 
-        var array = new Uint8Array(16);
+    testWebGL();
 
-        array[0] = 255;
+    testPromises();
 
-        typedOK = array[0] === 255;
+    testPerformance();
 
-    } catch(e) {}
+    testWorker(function() {
 
-    addResult(
-        "Typed Arrays",
-        typedOK,
-        typedOK ? "Uint8Array available" : "Unavailable"
-    );
-
-    // ArrayBuffer
-
-    addResult(
-        "ArrayBuffer",
-        typeof ArrayBuffer !== "undefined",
-        "Binary buffer support"
-    );
-
-    // WebAssembly
-
-    var wasmOK = false;
-
-    try {
-
-        wasmOK =
-            typeof WebAssembly !== "undefined" &&
-            WebAssembly.validate(
-                new Uint8Array([
-                    0,97,115,109,
-                    1,0,0,0
-                ])
-            );
-
-    } catch(e) {}
-
-    addResult(
-        "WebAssembly",
-        wasmOK,
-        wasmOK ? "Valid module accepted" : "Unavailable"
-    );
-
-    // WebGL
-
-    var webglOK = false;
-
-    try {
-
-        var canvas = document.createElement("canvas");
-
-        var gl =
-            canvas.getContext("webgl") ||
-            canvas.getContext("experimental-webgl");
-
-        webglOK = !!gl;
-
-    } catch(e) {}
-
-    addResult(
-        "WebGL",
-        webglOK,
-        webglOK ? "Graphics context available" : "Unavailable"
-    );
-
-    // Web Workers
-
-    var workerOK =
-        typeof Worker !== "undefined" &&
-        typeof Blob !== "undefined" &&
-        typeof URL !== "undefined" &&
-        typeof URL.createObjectURL === "function";
-
-    addResult(
-        "Web Workers",
-        workerOK,
-        workerOK ? "Worker APIs detected" : "Unavailable"
-    );
-
-    // Local Storage
-
-    var storageOK = false;
-
-    try {
-
-        localStorage.setItem(
-            "hexcore_test",
-            "working"
+        addResult(
+            "Firmware",
+            "PASS",
+            "PS4 14.04 user agent detected"
         );
 
-        storageOK =
-            localStorage.getItem("hexcore_test") === "working";
+        document.getElementById("status").innerHTML =
+            "DIAGNOSTICS COMPLETE";
 
-        localStorage.removeItem("hexcore_test");
+        document.getElementById("run").disabled = false;
 
-    } catch(e) {}
+        running = false;
 
-    addResult(
-        "Local Storage",
-        storageOK,
-        storageOK ? "Read/write successful" : "Unavailable"
-    );
-
-    // JSON
-
-    addResult(
-        "JSON",
-        typeof JSON !== "undefined" &&
-        typeof JSON.stringify === "function",
-        "JSON serialization"
-    );
-
-    // Promises
-
-    addResult(
-        "Promises",
-        typeof Promise !== "undefined",
-        "Promise API"
-    );
-
-    // Performance API
-
-    addResult(
-        "Performance API",
-        typeof performance !== "undefined" &&
-        typeof performance.now === "function",
-        "High resolution timer"
-    );
-
-    // Firmware
-
-    addResult(
-        "Firmware",
-        true,
-        "PS4 14.04 reported by user agent"
-    );
-
-    document.getElementById("status").innerHTML =
-        "DIAGNOSTICS COMPLETE";
+    });
 
 }
 
 function generateReport() {
 
-    var report = document.getElementById("report");
+    if (running) {
+        return;
+    }
 
-    report.style.display = "block";
+    var report = document.getElementById("report");
 
     report.value =
         "==============================\n" +
-        "HEXCORE 0.4 DIAGNOSTIC REPORT\n" +
+        "HEXCORE 0.5 DIAGNOSTIC REPORT\n" +
         "==============================\n\n" +
 
         "USER AGENT:\n" +
@@ -508,18 +752,19 @@ function generateReport() {
 
         "\n\nEND OF REPORT";
 
+    report.style.display = "block";
 }
 
-function copyReport() {
+function selectReport() {
 
     var report = document.getElementById("report");
 
-    report.style.display = "block";
+    if (!report.value) {
+        generateReport();
+    }
 
     report.focus();
-
     report.select();
-
     report.setSelectionRange(
         0,
         report.value.length

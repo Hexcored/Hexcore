@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 5.0 — Parser Destroyer</title>
+<title>HEXCORE 6.0 — System Bombardment</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
@@ -16,10 +16,11 @@ th{color:#969fba}
 </style>
 </head>
 <body>
-<h1>HEXCORE 5.0 — Parser Destroyer</h1>
-<p>Targets C++ HTML and CSS parsing logic with deep nesting and malformed trees.</p>
+<h1>HEXCORE 6.0 — System Bombardment</h1>
+<p>Spawns multiple Workers to exhaust all available system memory simultaneously.</p>
 
-<button id="run">EXECUTE PARSER ATTACK</button>
+<button id="run">EXECUTE SYSTEM BOMBARDMENT</button>
+<button id="stop" class="WARN">STOP / RECOVER</button>
 
 <div class="card">
 <h3>Probe Results</h3>
@@ -47,94 +48,79 @@ function rec(name, status, val) {
   tbody.appendChild(tr);
 }
 
-async function runParserAttack() {
-  $("results").innerHTML = "";
-  log("Starting parser destruction...");
+let workers = [];
 
-  // 1. CSS Parser: Deeply nested selectors and rules
-  try {
-    log("Testing CSS parser...");
-    let css = "";
-    for(let i=0; i<5000; i++) css += "div:nth-child(" + i + ") > ";
-    css += "span { color: red; }";
-    
-    let style = document.createElement("style");
-    style.textContent = css;
-    document.head.appendChild(style);
-    
-    // Check if it parsed or failed
-    let sheet = style.sheet;
-    if (sheet && sheet.cssRules.length > 0) {
-      rec("1. CSS Deep Nest", "PASS", "Parsed 5000 nested selectors.");
-    } else {
-      rec("1. CSS Deep Nest", "WARN", "CSS failed to parse.");
-    }
-  } catch(e) {
-    rec("1. CSS Deep Nest", "FAIL", "Crashed CSS: " + e.message);
+function stopBombardment() {
+  log("Terminating all workers...");
+  for (let w of workers) {
+    w.terminate();
   }
-
-  // 2. HTML Parser: Deeply nested tags
-  try {
-    log("Testing HTML parser...");
-    const parser = new DOMParser();
-    let html = "";
-    for(let i=0; i<10000; i++) html += "<div>";
-    html += "text";
-    for(let i=0; i<10000; i++) html += "</div>";
-    
-    const doc = parser.parseFromString(html, "text/html");
-    let count = doc.querySelectorAll("div").length;
-    
-    if(count === 10000) {
-       rec("2. HTML Deep Nest", "PASS", "Parsed 10,000 nested divs.");
-    } else {
-       rec("2. HTML Deep Nest", "WARN", "Parsed only " + count + " divs.");
-    }
-  } catch(e) {
-    rec("2. HTML Deep Nest", "FAIL", "Crashed HTML: " + e.message);
-  }
-
-  // 3. XML Parser: Massive attributes
-  try {
-    log("Testing XML parser...");
-    const parser = new DOMParser();
-    let xml = "<root ";
-    for(let i=0; i<50000; i++) xml += "attr" + i + "='val' ";
-    xml += "></root>";
-    
-    const doc = parser.parseFromString(xml, "text/xml");
-    if(doc.documentElement.attributes.length === 50000) {
-       rec("3. XML Attributes", "PASS", "Parsed 50,000 attributes.");
-    } else {
-       rec("3. XML Attributes", "WARN", "Parsed " + doc.documentElement.attributes.length + " attributes.");
-    }
-  } catch(e) {
-    rec("3. XML Attributes", "FAIL", "Crashed XML: " + e.message);
-  }
-
-  // 4. SVG Parser: Complex paths
-  try {
-    log("Testing SVG parser...");
-    let svg = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M 10 10 ';
-    for(let i=0; i<10000; i++) svg += "L " + i + " " + i + " ";
-    svg += '"/></svg>';
-    
-    let div = document.createElement("div");
-    div.innerHTML = svg;
-    let path = div.querySelector("path");
-    if(path) {
-       rec("4. SVG Path", "PASS", "Parsed 10,000 point path.");
-    } else {
-       rec("4. SVG Path", "WARN", "SVG failed to parse.");
-    }
-  } catch(e) {
-    rec("4. SVG Path", "FAIL", "Crashed SVG: " + e.message);
-  }
-
-  log("Parser attack complete.");
+  workers = [];
+  rec("Status", "INFO", "Bombardment stopped. If the UI is unresponsive, wait for GC.");
 }
 
-$("run").addEventListener("click", runParserAttack);
+async function runBombardment() {
+  $("results").innerHTML = "";
+  log("Starting multi-threaded memory exhaustion...");
+  
+  // The worker script allocates memory in a tight loop
+  const workerCode = `
+    let memoryBombs = [];
+    self.onmessage = function(e) {
+      if (e.data === 'start') {
+        while(true) {
+          // Allocate 100MB arrays continuously
+          let bomb = new Uint8Array(100 * 1024 * 1024);
+          // Touch the memory to force physical allocation (prevent lazy init)
+          for(let i=0; i<bomb.length; i+=4096) {
+            bomb[i] = 0xFF;
+          }
+          memoryBombs.push(bomb);
+        }
+      } else if (e.data === 'stop') {
+        memoryBombs = null;
+      }
+    };
+  `;
+
+  const blob = new Blob([workerCode], {type: "text/javascript"});
+  const url = URL.createObjectURL(blob);
+
+  // Spawn 4 workers (matching the 4 cores detected in fingerprint)
+  const numWorkers = 4;
+  
+  try {
+    for (let i = 0; i < numWorkers; i++) {
+      const worker = new Worker(url);
+      worker.postMessage("start");
+      workers.push(worker);
+      log(`Spawned worker ${i+1} with 100MB allocation loop.`);
+    }
+    
+    rec("1. Workers Spawned", "PASS", `${numWorkers} workers running.`);
+    
+    // Also exhaust the main thread just to be sure
+    log("Exhausting main thread...");
+    let mainBombs = [];
+    setTimeout(() => {
+      try {
+        while(true) {
+          let bomb = new Uint8Array(50 * 1024 * 1024);
+          for(let i=0; i<bomb.length; i+=4096) bomb[i] = 0xAA;
+          mainBombs.push(bomb);
+        }
+      } catch(e) {
+        rec("2. Main Thread OOM", "FAIL", "Main thread crashed: " + e.message);
+      }
+    }, 100);
+    
+  } catch(e) {
+    rec("1. Workers Spawned", "FAIL", String(e));
+  }
+}
+
+$("run").addEventListener("click", runBombardment);
+$("stop").addEventListener("click", stopBombardment);
 </script>
 </body>
 </html>

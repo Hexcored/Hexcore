@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HEXCORE 1.4 — Console Survey</title>
+<title>HEXCORE 1.5 — Engine Fingerprint</title>
 <style>
 :root{color-scheme:dark;--bg:#090a12;--panel:#131525;--border:#292d46;--purple:#a78bfa;--green:#65e6ad;--yellow:#f5ca72;--red:#ff718b;--text:#edf0ff;--muted:#969fba}
 *{box-sizing:border-box}
@@ -17,10 +17,9 @@ h1{font-size:32px;margin:22px 0 4px}h1 span{color:var(--purple)}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;margin:12px 0}
 .card h2{font-size:16px;margin-top:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.stat{font-size:22px;font-weight:bold;margin:6px 0;overflow-wrap:anywhere}
+.stat{font-size:20px;font-weight:bold;margin:6px 0;overflow-wrap:anywhere}
 .muted{color:var(--muted);font-size:13px}
 button{background:#30204e;color:white;border:1px solid #694a9b;border-radius:9px;padding:14px 16px;font-weight:bold;cursor:pointer;font-size:15px}
-button:disabled{opacity:.4}
 .secondary{background:#171a29;border-color:var(--border)}
 .actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -38,32 +37,32 @@ footer{color:var(--muted);font-size:12px;margin-top:28px}
 <body>
 <main>
 <header>
-  <div class="brand">HEXCORE / SURVEY</div>
-  <div class="version">VERSION 1.4.0 · 14.04</div>
+  <div class="brand">HEXCORE / FINGERPRINT</div>
+  <div class="version">VERSION 1.5.0 · WebKit 605.1.15 · FW 14.04</div>
 </header>
 
-<h1>Console <span>Survey</span></h1>
-<p class="subtitle">PS4 Slim · Firmware 14.04 · On-screen recon, auto-post to host</p>
+<h1>Engine <span>Fingerprint</span></h1>
+<p class="subtitle">PS4 Slim · Firmware 14.04 · WebKit 605.1.15 build identification</p>
 
 <div class="notice">
-Results print on this page. When the run finishes it POSTs the JSON to
-<code>/collect</code> on the same server — read it on your PC. No clipboard,
-no download prompt. If the POST fails, the full JSON is shown on-screen to
-read or photograph.
+Pins the exact stripped 605.1.15 build: JIT threshold, builtin native-code
+status, Error.stack format, crypto algorithm support, Canvas 2D text metrics,
+regex engine quirks, Intl behavior. On-screen + POST to /collect.
+Does not reach the kernel — no chain exists for that in this build.
 </div>
 
 <div class="actions">
-<button id="run">RUN FULL SURVEY</button>
-<button class="secondary" id="post">RE-POST TO HOST</button>
+<button id="run">RUN FINGERPRINT</button>
+<button class="secondary" id="post">RE-POST</button>
 </div>
 <div id="progress"><div id="bar"></div></div>
 
 <section class="card">
 <h2>Summary</h2>
 <div class="grid">
-<div><div class="muted">PLATFORM</div><div class="stat" id="s-platform">—</div></div>
-<div><div class="muted">FIRMWARE</div><div class="stat" id="s-fw">—</div></div>
-<div><div class="muted">WEBKIT</div><div class="stat" id="s-wk">—</div></div>
+<div><div class="muted">ENGINE</div><div class="stat" id="s-engine">—</div></div>
+<div><div class="muted">JIT</div><div class="stat" id="s-jit">—</div></div>
+<div><div class="muted">BUILTINS</div><div class="stat" id="s-builtins">—</div></div>
 <div><div class="muted">PROBES</div><div class="stat" id="s-count">0</div></div>
 </div>
 <div id="poststatus" class="muted">Not posted.</div>
@@ -79,15 +78,15 @@ read or photograph.
 
 <section class="card">
 <h2>Live Log</h2>
-<div id="log">HEXCORE 1.4 initialized.</div>
+<div id="log">HEXCORE 1.5 initialized.</div>
 </section>
 
 <section class="card">
-<h2>Raw JSON (fallback — on-screen if POST fails)</h2>
-<pre id="json" style="white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 monospace;background:#090b14;border:1px solid #292d46;border-radius:8px;padding:10px;margin:0">Run survey.</pre>
+<h2>Raw JSON (fallback)</h2>
+<pre id="json" style="white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 monospace;background:#090b14;border:1px solid #292d46;border-radius:8px;padding:10px;margin:0">Run fingerprint.</pre>
 </section>
 
-<footer>HEXCORE 1.4.0 — Console Survey. Sandbox-only. POSTs to /collect.</footer>
+<footer>HEXCORE 1.5.0 — Engine Fingerprint. Sandbox-only. POSTs to /collect.</footer>
 </main>
 
 <script>
@@ -96,23 +95,22 @@ const $ = id => document.getElementById(id);
 const log = m => { const b=$("log"); b.textContent += "\n"+new Date().toLocaleTimeString()+" | "+m; b.scrollTop=b.scrollHeight; };
 
 const ua = navigator.userAgent || "";
-const survey = { product:"HEXCORE 1.4", date:new Date().toISOString(), ua, probes:[] };
+const fp = { product:"HEXCORE 1.5", date:new Date().toISOString(), ua, probes:[], jit:null, builtins:null };
 let count = 0;
 
 function rec(name, status, value){
-  survey.probes.push({name,status,value:value===undefined?null:value});
+  fp.probes.push({name,status,value:value===undefined?null:value});
   count++;
   $("s-count").textContent = count;
-  $("bar").style.width = Math.min(100, count/25*100)+"%";
+  $("bar").style.width = Math.min(100, count/28*100)+"%";
   const tr=document.createElement("tr");
   const tbody=$("results");
   if (tbody.firstElementChild && tbody.firstElementChild.children.length===1) tbody.innerHTML="";
   tr.innerHTML="<td></td><td class='"+status+"'>"+status+"</td><td></td>";
   tr.children[0].textContent=name;
-  tr.children[2].textContent = value===undefined?"":String(value).slice(0,160);
+  tr.children[2].textContent = value===undefined?"":String(value).slice(0,200);
   tbody.appendChild(tr);
 }
-
 function safe(name, fn){
   try { const v = fn(); rec(name,"PASS",v); return v; }
   catch(e){ rec(name,"WARN",String(e)); return null; }
@@ -122,107 +120,179 @@ async function safeAsync(name, fn){
   catch(e){ rec(name,"WARN",String(e)); return null; }
 }
 
-function parseFirmware(){
-  const m = ua.match(/PlayStation 4[\/\s]([0-9]+\.[0-9]+)/i)
-         || ua.match(/System[\/\s]([0-9]+\.[0-9]+)/i)
-         || ua.match(/([0-9]{2}\.[0-9]{2})/);
-  return m ? m[1] : "Unknown";
-}
-const firmware = parseFirmware();
-$("s-fw").textContent = firmware;
-$("s-platform").textContent = /PlayStation 4/i.test(ua) ? "PS4" : "Unknown";
+const firmware = (ua.match(/PlayStation 4[\/\s]([0-9]+\.[0-9]+)/i)||[])[1] || "Unknown";
+const wkTag = (ua.match(/AppleWebKit\/([0-9.]+)/)||[])[1] || "none";
+$("s-engine").textContent = "WK " + wkTag;
 
-async function postSurvey(){
-  const body = JSON.stringify(survey, null, 2);
-  $("poststatus").textContent = "Posting to /collect …";
-  try {
-    const r = await fetch("/collect", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body
-    });
-    if (!r.ok) throw Error("HTTP "+r.status);
-    const txt = await r.text();
-    $("poststatus").textContent = "POSTED to /collect — " + txt.slice(0,80);
-    log("POST /collect ok: "+r.status);
-  } catch(e){
-    $("poststatus").textContent = "POST FAILED — JSON shown below; read/photograph it. ("+e+")";
-    log("POST /collect failed: "+e);
+/* 1. JIT threshold — run same op count, measure ms, look for step-down as JIT kicks in */
+async function jitThreshold(){
+  const rounds = [1e5, 5e5, 1e6, 5e6, 1e7];
+  const times = [];
+  for (const n of rounds){
+    const t0 = performance.now();
+    let a=0; for(let i=0;i<n;i++) a = (a + i*2654435761) >>> 0;
+    const dt = performance.now() - t0;
+    times.push({n, ms:+dt.toFixed(2), ns_per_op:+((dt*1e6)/n).toFixed(3), sink:a&0});
+  }
+  // JIT signature: ns/op drops sharply at a threshold
+  const nsOps = times.map(t=>t.ns_per_op);
+  const first = nsOps[0], last = nsOps[nsOps.length-1];
+  const speedup = first / last;
+  const verdict = speedup > 3 ? "JIT present (speedup "+speedup.toFixed(1)+"x)" : "no optimizing JIT (speedup "+speedup.toFixed(2)+"x)";
+  $("s-jit").textContent = verdict;
+  fp.jit = {times, speedup:+speedup.toFixed(2), verdict};
+  return verdict + "; ns/op " + nsOps.join(" → ");
+}
+
+/* 2. Builtin native-code detection — native builtins stringify to [native code] */
+function builtinNativeStatus(){
+  const names = ["Array.prototype.map","Array.prototype.sort","String.prototype.replace","RegExp.prototype.exec","Function.prototype.bind","Object.keys"];
+  const out = {};
+  let native = 0, js = 0;
+  for (const path of names){
+    const parts = path.split(".");
+    let obj = window;
+    for (const p of parts.slice(0,-1)) obj = obj[p];
+    const fn = obj[parts[parts.length-1]];
+    const src = Function.prototype.toString.call(fn);
+    const isNative = /\[native code\]/.test(src);
+    out[path] = isNative ? "native" : (src.length>80 ? src.slice(0,60)+"…" : src);
+    isNative ? native++ : js++;
+  }
+  const verdict = native + " native / " + js + " non-native of " + names.length;
+  $("s-builtins").textContent = verdict;
+  fp.builtins = {status:out, native, js};
+  return verdict;
+}
+
+/* 3. Error.stack format */
+function stackFormat(){
+  function inner(){ throw new Error("probe"); }
+  try { inner(); } catch(e){
+    const lines = String(e.stack).split("\n").slice(0,4);
+    return lines.join(" | ");
   }
 }
 
-async function runSurvey(){
-  $("results").innerHTML=""; count=0; survey.probes.length=0; $("bar").style.width="0%";
-  log("=== SURVEY START ===");
-
-  rec("Firmware (parsed)", firmware==="Unknown"?"WARN":"PASS", firmware);
-  rec("User-Agent","INFO",ua);
-
-  safe("navigator.platform", ()=>navigator.platform);
-  safe("navigator.vendor", ()=>navigator.vendor);
-  safe("navigator.language", ()=>navigator.language);
-  safe("navigator.hardwareConcurrency", ()=>navigator.hardwareConcurrency);
-  safe("navigator.deviceMemory", ()=>navigator.deviceMemory);
-  safe("navigator.maxTouchPoints", ()=>navigator.maxTouchPoints);
-  safe("navigator.onLine", ()=>navigator.onLine);
-  safe("navigator.cookieEnabled", ()=>navigator.cookieEnabled);
-  safe("navigator.plugins.length", ()=>navigator.plugins.length);
-  safe("navigator.mimeTypes.length", ()=>navigator.mimeTypes.length);
-
-  const wk = safe("AppleWebKit tag", ()=>(ua.match(/AppleWebKit\/([0-9.]+)/)||[])[1]||"none");
-  $("s-wk").textContent = wk || "—";
-  safe("WebGL vendor", ()=>{const c=document.createElement("canvas");const g=c.getContext("webgl");if(!g)return "none";const d=g.getExtension("WEBGL_debug_renderer_info");return d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);});
-  safe("WebGL2", ()=>!!document.createElement("canvas").getContext("webgl2"));
-  safe("WASM", ()=>{new WebAssembly.Module(new Uint8Array([0,97,115,109,1,0,0,0]));return "supported";});
-  safe("SharedArrayBuffer", ()=>typeof SharedArrayBuffer!=="undefined");
-  safe("Atomics", ()=>typeof Atomics!=="undefined");
-  safe("BigInt64Array", ()=>typeof BigInt64Array!=="undefined");
-
-  safe("performance.memory", ()=>performance.memory?JSON.stringify({used:performance.memory.usedJSHeapSize,total:performance.memory.totalJSHeapSize,limit:performance.memory.jsHeapSizeLimit}):"not exposed");
-  safe("timeOrigin", ()=>performance.timeOrigin);
-
-  await safeAsync("JIT cold/warm delta (ms)", async ()=>{
-    const t1s=performance.now(); let a=0; for(let i=0;i<300000;i++) a+=i*3; const t1=performance.now()-t1s;
-    const t2s=performance.now(); let b=0; for(let i=0;i<300000;i++) b+=i*3; const t2=performance.now()-t2s;
-    if(a!==b) throw Error("divergence");
-    return +(t1-t2).toFixed(3);
-  });
-
-  await safeAsync("Timer resolution (ms)", async ()=>{
-    const d=[];
-    for(let i=0;i<200;i++){const x=performance.now(),y=performance.now();if(y>x)d.push(y-x);}
-    return d.length?+Math.min(...d).toFixed(6):"inconclusive";
-  });
-
-  safe("Worker", ()=>typeof Worker!=="undefined");
-  safe("Blob", ()=>typeof Blob!=="undefined");
-  safe("WebSocket", ()=>typeof WebSocket!=="undefined");
-  safe("RTCPeerConnection", ()=>typeof RTCPeerConnection!=="undefined");
-  safe("crypto.subtle", ()=>!!(crypto&&crypto.subtle));
-  safe("localStorage", ()=>{try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return true;}catch(e){return false;}});
-  safe("indexedDB", ()=>!!window.indexedDB);
-  safe("fetch", ()=>typeof fetch!=="undefined");
-  safe("XMLHttpRequest", ()=>typeof XMLHttpRequest!=="undefined");
-
-  safe("Canvas 2D", ()=>{const c=document.createElement("canvas");return !!c.getContext("2d");});
-  safe("OffscreenCanvas", ()=>typeof OffscreenCanvas!=="undefined");
-  safe("DevicePixelRatio", ()=>window.devicePixelRatio);
-  safe("Screen", ()=>window.screen.width+"x"+window.screen.height+" @"+window.screen.colorDepth);
-
-  await safeAsync("fetch self", async ()=>{const r=await fetch(location.href,{cache:"no-store"});return r.status;});
-
-  survey.firmware = firmware;
-  survey.webkit = wk;
-  survey.memory = performance.memory ? {used:performance.memory.usedJSHeapSize,limit:performance.memory.jsHeapSizeLimit} : null;
-  $("json").textContent = JSON.stringify(survey, null, 2);
-  $("bar").style.width="100%";
-  log("=== SURVEY COMPLETE: "+count+" probes ===");
-  await postSurvey();
+/* 4. crypto.subtle algorithm support */
+async function cryptoAlgs(){
+  const algs = ["SHA-256","SHA-1","SHA-384","SHA-512","HMAC","AES-GCM","AES-CBC","PBKDF2","RSA-OAEP","ECDSA"];
+  const supported = [];
+  for (const a of algs){
+    try {
+      if (a.startsWith("SHA")) await crypto.subtle.digest(a, new Uint8Array([1,2,3]));
+      else continue; // only digest is cheap to probe
+      supported.push(a);
+    } catch(e){}
+  }
+  // non-digest: just check method existence
+  const has = k => typeof crypto.subtle[k] === "function";
+  return "digest: "+supported.join(",")+"; generateKey="+has("generateKey")+" encrypt="+has("encrypt")+" sign="+has("sign");
 }
 
-$("run").addEventListener("click", runSurvey);
-$("post").addEventListener("click", postSurvey);
-log("HEXCORE 1.4 READY — click RUN FULL SURVEY.");
+/* 5. Canvas 2D text metrics */
+function canvasText(){
+  const c = document.createElement("canvas");
+  const ctx = c.getContext("2d");
+  if (!ctx) throw Error("no 2d");
+  const fonts = ["10px sans-serif","12px monospace","16px serif"];
+  const out = [];
+  for (const f of fonts){
+    ctx.font = f;
+    const m = ctx.measureText("HEXCORE 605.1.15");
+    out.push(f+":w="+m.width.toFixed(2)+",asc="+(m.actualBoundingBoxAscent||0).toFixed(2));
+  }
+  return out.join(" | ");
+}
+
+/* 6. Regex engine quirks */
+function regexQuirks(){
+  const tests = [
+    ["lookbehind", ()=>{ return /(?<=a)b/.test("ab"); }],
+    ["named group", ()=>{ const m=/(?<x>a)/.exec("a"); return m && m.groups && m.groups.x==="a"; }],
+    ["unicode prop", ()=>{ return /\p{L}/u.test("a"); }],
+    ["sticky", ()=>{ const r=/a/y; r.lastIndex=0; return r.test("a"); }],
+    ["dotAll", ()=>{ return /a.b/s.test("a\nb"); }],
+    ["backref", ()=>{ return /(a)\1/.test("aa"); }]
+  ];
+  const out = {};
+  for (const [k,fn] of tests){ try{ out[k]=!!fn(); }catch(e){ out[k]="err"; } }
+  return JSON.stringify(out);
+}
+
+/* 7. Intl / locale */
+function intlProbe(){
+  try {
+    const nf = new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"});
+    const dt = new Intl.DateTimeFormat("en-GB",{dateStyle:"short"});
+    return nf.format(1234.5)+" | "+dt.format(new Date(0))+" | locale="+Intl.DateTimeFormat().resolvedOptions().locale;
+  } catch(e){ return "Intl unavailable: "+e; }
+}
+
+/* 8. ArrayBuffer/DataView edge */
+function bufferEdges(){
+  const ab = new ArrayBuffer(16);
+  const dv = new DataView(ab);
+  dv.setBigUint64(0, 0x1122334455667788n);
+  const v = dv.getBigUint64(0);
+  const u8 = new Uint8Array(ab);
+  return "bigint="+v.toString(16)+" bytes="+[...u8.slice(0,8)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+
+/* 9. Float precision / math */
+function mathProbe(){
+  return "0.1+0.2="+(0.1+0.2)+"; sqrt2="+Math.SQRT2+"; fround="+Math.fround(1.1);
+}
+
+/* 10. Date / timezone */
+function dateProbe(){
+  return new Date().toString()+" | tz="+Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+async function runFingerprint(){
+  $("results").innerHTML=""; count=0; fp.probes.length=0; $("bar").style.width="0%";
+  log("=== FINGERPRINT START ===");
+  rec("Firmware", firmware==="Unknown"?"WARN":"PASS", firmware);
+  rec("AppleWebKit tag","INFO",wkTag);
+  rec("UA","INFO",ua);
+
+  await safeAsync("JIT threshold", jitThreshold);
+  safe("Builtin native status", builtinNativeStatus);
+  safe("Error.stack format", stackFormat);
+  await safeAsync("crypto.subtle algs", cryptoAlgs);
+  safe("Canvas 2D metrics", canvasText);
+  safe("Regex quirks", regexQuirks);
+  safe("Intl", intlProbe);
+  safe("ArrayBuffer edges", bufferEdges);
+  safe("Math", mathProbe);
+  safe("Date/tz", dateProbe);
+  safe("performance.now() precision", ()=>{const a=performance.now(),b=performance.now();return "sample delta="+(b-a);});
+
+  fp.firmware=firmware; fp.webkit=wkTag;
+  $("json").textContent = JSON.stringify(fp, null, 2);
+  $("bar").style.width="100%";
+  log("=== FINGERPRINT COMPLETE: "+count+" probes ===");
+  await postFingerprint();
+}
+
+async function postFingerprint(){
+  const body = JSON.stringify(fp, null, 2);
+  $("poststatus").textContent = "Posting to /collect …";
+  try {
+    const r = await fetch("/collect", {method:"POST", headers:{"Content-Type":"application/json"}, body});
+    if (!r.ok) throw Error("HTTP "+r.status);
+    const t = await r.text();
+    $("poststatus").textContent = "POSTED — " + t.slice(0,80);
+    log("POST ok: "+r.status);
+  } catch(e){
+    $("poststatus").textContent = "POST FAILED — JSON below ("+e+")";
+    log("POST failed: "+e);
+  }
+}
+
+$("run").addEventListener("click", runFingerprint);
+$("post").addEventListener("click", postFingerprint);
+log("HEXCORE 1.5 READY — click RUN FINGERPRINT.");
 </script>
 </body>
 </html>

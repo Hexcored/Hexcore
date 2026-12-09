@@ -2,14 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 1.6 — Deep Invasive Probes</title>
+<title>HEXCORE 1.7 — API Boundary Probe</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
 .card{background:#131525;border:1px solid #292d46;padding:15px;margin:15px 0;border-radius:8px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.stat{font-size:18px;color:#a78bfa;margin:5px 0}
-.muted{color:#969fba;font-size:12px}
 button{background:#30204e;color:white;border:1px solid #694a9b;padding:10px 15px;cursor:pointer;font-weight:bold;margin-bottom:15px}
 .PASS{color:#65e6ad}.WARN{color:#f5ca72}.INFO{color:#a78bfa}.FAIL{color:#ff718b}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -20,40 +17,17 @@ pre{background:#000;padding:10px;overflow-x:auto;border:1px solid #292d46}
 </style>
 </head>
 <body>
-<h1>HEXCORE 1.6 — Deep Invasive Probes</h1>
+<h1>HEXCORE 1.7 — API Boundary Probe</h1>
+<p>Targets C++/JS interop surfaces (DOM, ArrayBuffers, Iterators) known for memory corruption.</p>
 
-<button id="run">EXECUTE INVASIVE PROBES</button>
-
-<div class="grid">
-<div class="card">
-<h3>Engine State</h3>
-<div class="muted">GC Pressure</div>
-<div class="stat" id="gcState">—</div>
-<div class="muted">Heap Fragmentation</div>
-<div class="stat" id="heapState">—</div>
-<div class="muted">Struct Layout Leak</div>
-<div class="stat" id="structState">—</div>
-</div>
-<div class="card">
-<h3>Trigger Status</h3>
-<div class="muted">Probe Count</div>
-<div class="stat" id="probeCount">0</div>
-<div class="muted">Alerts</div>
-<div class="stat" id="alertCount">0</div>
-</div>
-</div>
+<button id="run">EXECUTE API PROBE</button>
 
 <div class="card">
 <h3>Probe Results</h3>
 <table>
-<thead><tr><th>Probe</th><th>Status</th><th>Data</th></tr></thead>
+<thead><tr><th>Target API / Vector</th><th>Status</th><th>Observations</th></tr></thead>
 <tbody id="results"><tr><td colspan="3" class="muted">Waiting...</td></tr></tbody>
 </table>
-</div>
-
-<div class="card">
-<h3>Raw Output</h3>
-<pre id="json">{}</pre>
 </div>
 
 <div class="card">
@@ -66,206 +40,228 @@ pre{background:#000;padding:10px;overflow-x:auto;border:1px solid #292d46}
 const $ = id => document.getElementById(id);
 const log = m => { const b=$("log"); b.textContent += "\n"+new Date().toLocaleTimeString()+" | "+m; b.scrollTop=b.scrollHeight; };
 
-const results = [];
-const data = {};
-let alerts = 0;
-
 function rec(name, status, val) {
-  results.push({name, status, val});
   const tr = document.createElement("tr");
-  tr.innerHTML = `<td>${name}</td><td class="${status}">${status}</td><td>${String(val).slice(0,100)}</td>`;
+  tr.innerHTML = `<td>${name}</td><td class="${status}">${status}</td><td>${String(val).slice(0,120)}</td>`;
   const tbody = $("results");
   if(tbody.firstElementChild && tbody.firstElementChild.children.length===1) tbody.innerHTML = "";
   tbody.appendChild(tr);
-  $("probeCount").textContent = results.length;
-  if(status === "FAIL" || status === "WARN") {
-    alerts++;
-    $("alertCount").textContent = alerts;
-  }
 }
 
-/* 1. GC Pressure & Memory Exhaustion */
-async function probeGC() {
-  log("Starting GC pressure test...");
-  const start = performance.now();
-  try {
-    let arr = [];
-    for(let i=0; i<50000; i++) {
-      arr.push(new Array(100).fill(i));
-      if(i%10000===0) await new Promise(r=>setTimeout(r, 0));
-    }
-    const end = performance.now();
-    arr = null;
-    $("gcState").textContent = `Completed in ${(end-start).toFixed(0)}ms`;
-    rec("GC Pressure", "PASS", "No crash under heavy allocation");
-  } catch(e) {
-    $("gcState").textContent = "Crashed";
-    rec("GC Pressure", "FAIL", String(e));
-  }
-}
-
-/* 2. Heap Fragmentation (Allocation Pattern) */
-async function probeFragmentation() {
-  log("Starting heap fragmentation...");
-  const buffers = [];
-  try {
-    for(let i=0; i<2000; i++) {
-      buffers.push(new Uint8Array(1024));
-      if(i%2===0) buffers[i] = null; // Leave holes
-    }
-    let success = 0;
-    for(let i=0; i<2000; i++) {
-      try {
-        buffers.push(new Uint8Array(65536)); // Large allocs into holes
-        success++;
-      } catch(e){ break; }
-    }
-    $("heapState").textContent = `${success} large allocs`;
-    rec("Heap Fragmentation", "PASS", `${success} large allocations survived`);
-  } catch(e) {
-    $("heapState").textContent = "OOM";
-    rec("Heap Fragmentation", "WARN", String(e));
-  }
-}
-
-/* 3. Object Struct Layout (Leak via property order) */
-function probeStructLayout() {
-  log("Starting struct layout probe...");
-  const obj1 = {a:1, b:2, c:3};
-  const obj2 = {c:3, b:2, a:1};
-  const keys1 = Object.keys(obj1).join(",");
-  const keys2 = Object.keys(obj2).join(",");
-  
-  // Check if JSC stores properties in insertion order (typical for 605)
-  const insertionOrder = keys1 === "a,b,c" && keys2 === "c,b,a";
-  const dataStr = `obj1:${keys1} | obj2:${keys2} | InsertionOrder:${insertionOrder}`;
-  
-  $("structState").textContent = insertionOrder ? "Insertion (fast)" : "Sorted (slow)";
-  rec("Struct Layout", "PASS", dataStr);
-  data.structLayout = {keys1, keys2, insertionOrder};
-}
-
-/* 4. ArrayBuffer / TypedArray Boundary Stress */
-async function probeArrayBuffer() {
-  log("Starting ArrayBuffer boundary stress...");
-  try {
-    const ab = new ArrayBuffer(4096);
-    const dv = new DataView(ab);
-    const u8 = new Uint8Array(ab);
-    
-    // Write exactly to boundary
-    dv.setUint32(4092, 0xDEADBEEF);
-    const val = dv.getUint32(4092);
-    
-    // Check for off-by-one
-    const check = val === 0xDEADBEEF;
-    rec("ArrayBuffer Boundary", check ? "PASS" : "FAIL", `Boundary check: ${check}`);
-  } catch(e) {
-    rec("ArrayBuffer Boundary", "WARN", String(e));
-  }
-}
-
-/* 5. String Rope & Concatenation Limits */
-async function probeStringRope() {
-  log("Starting string rope stress...");
-  try {
-    let s = "";
-    const start = performance.now();
-    for(let i=0; i<10000; i++) {
-      s += "x".repeat(100);
-      if(i%1000===0) await new Promise(r=>setTimeout(r, 0));
-    }
-    const end = performance.now();
-    rec("String Rope", "PASS", `10,000 concats in ${(end-start).toFixed(0)}ms, length=${s.length}`);
-  } catch(e) {
-    rec("String Rope", "WARN", String(e));
-  }
-}
-
-/* 6. RegExp Engine Backtracking */
-async function probeRegExp() {
-  log("Starting RegExp backtracking...");
-  try {
-    const re = /^(a+)+$/;
-    const start = performance.now();
-    // This may hang or throw if engine is strict
-    const test = re.test("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaX");
-    const end = performance.now();
-    rec("RegExp Backtracking", "PASS", `Returned ${test} in ${(end-start).toFixed(0)}ms`);
-  } catch(e) {
-    rec("RegExp Backtracking", "WARN", "Blocked or timed out");
-  }
-}
-
-/* 7. DOM Node Depth & Traversal */
-async function probeDOM() {
-  log("Starting DOM depth test...");
+/* 1. Detached DOM Node Use-After-Free */
+function probeDetachedDOM() {
+  log("Probing detached DOM...");
   try {
     const div = document.createElement("div");
-    let cur = div;
-    for(let i=0; i<500; i++) {
-      const child = document.createElement("span");
-      cur.appendChild(child);
-      cur = child;
-    }
+    const child = document.createElement("span");
+    div.appendChild(child);
     document.body.appendChild(div);
-    let depth = 0;
-    let walker = document.createTreeWalker(div, NodeFilter.SHOW_ELEMENT);
-    while(walker.nextNode()) depth++;
+    
+    // Keep reference to child, detach parent
     document.body.removeChild(div);
-    rec("DOM Depth", "PASS", `Traversed ${depth} nodes`);
+    
+    // Try to interact with child while it's detached but referenced
+    let text = "";
+    for(let i=0; i<10000; i++) {
+      child.textContent = "x".repeat(100);
+      text = child.textContent;
+    }
+    rec("Detached DOM Access", "PASS", "10k detached node writes succeeded");
   } catch(e) {
-    rec("DOM Depth", "WARN", String(e));
+    rec("Detached DOM Access", "WARN", String(e));
   }
 }
 
-/* 8. Event Loop / Microtask Starvation */
-async function probeEventLoop() {
-  log("Starting event loop stress...");
+/* 2. ArrayBuffer Detachment via Transfer */
+async function probeArrayBufferDetach() {
+  log("Probing ArrayBuffer detachment...");
   try {
-    let count = 0;
-    const start = performance.now();
-    const promise = new Promise(resolve => {
-      function step() {
-        count++;
-        if(count < 10000) {
-          Promise.resolve().then(step);
-        } else {
-          resolve();
+    const buffer = new ArrayBuffer(1024);
+    const view = new Uint32Array(buffer);
+    
+    // Attempt to transfer (detach) the buffer via postMessage
+    const workerBlob = new Blob(["onmessage=e=>postMessage(e.data)"], {type:"text/javascript"});
+    const worker = new Worker(URL.createObjectURL(workerBlob));
+    
+    return new Promise((resolve) => {
+      worker.onmessage = () => {
+        // After transfer, the original view should be detached (byteLength 0)
+        try {
+          const len = view.length; // Should throw or return 0 if detached
+          view[0] = 0x41414141; // Should fail if properly detached
+          rec("ArrayBuffer Detach", "WARN", "Detached view still writable (len="+len+")");
+        } catch(e) {
+          rec("ArrayBuffer Detach", "PASS", "Detached buffer threw as expected: "+e.message.slice(0,40));
         }
-      }
-      step();
+        worker.terminate();
+        resolve();
+      };
+      
+      // Transfer the buffer
+      worker.postMessage(buffer, [buffer]);
+      setTimeout(() => { worker.terminate(); resolve(); }, 1000);
     });
-    await promise;
-    const end = performance.now();
-    rec("Event Loop Starvation", "PASS", `10k microtasks in ${(end-start).toFixed(0)}ms`);
   } catch(e) {
-    rec("Event Loop Starvation", "WARN", String(e));
+    rec("ArrayBuffer Detach", "WARN", String(e));
   }
 }
 
-async function runAll() {
-  $("results").innerHTML = "";
-  results.length = 0;
-  alerts = 0;
-  $("probeCount").textContent = "0";
-  $("alertCount").textContent = "0";
-  
-  await probeGC();
-  await probeFragmentation();
-  probeStructLayout();
-  await probeArrayBuffer();
-  await probeStringRope();
-  await probeRegExp();
-  await probeDOM();
-  await probeEventLoop();
-
-  $("json").textContent = JSON.stringify({results, data}, null, 2);
-  log("All invasive probes complete.");
+/* 3. DOM Prototype Pollution (C++ interop) */
+function probePrototypePollution() {
+  log("Probing DOM prototype pollution...");
+  try {
+    // Try to modify the prototype of an HTML element
+    const orig = HTMLElement.prototype.setAttribute;
+    let called = false;
+    
+    HTMLElement.prototype.setAttribute = function(...args) {
+      called = true;
+      return orig.apply(this, args);
+    };
+    
+    const el = document.createElement("div");
+    el.setAttribute("data-test", "1");
+    
+    // Check if C++ binding still works
+    const attr = el.getAttribute("data-test");
+    HTMLElement.prototype.setAttribute = orig;
+    
+    if(called && attr === "1") {
+      rec("DOM Proto Pollution", "PASS", "JS prototype override did not crash C++ binding");
+    } else {
+      rec("DOM Proto Pollution", "FAIL", "C++ binding bypassed JS prototype");
+    }
+  } catch(e) {
+    rec("DOM Proto Pollution", "WARN", String(e));
+  }
 }
 
-$("run").addEventListener("click", runAll);
-log("Ready to execute.");
+/* 4. Iterator Invalidation / Live NodeList */
+function probeIteratorInvalidation() {
+  log("Probing iterator invalidation...");
+  try {
+    const ul = document.createElement("ul");
+    for(let i=0; i<100; i++) {
+      const li = document.createElement("li");
+      li.textContent = i;
+      ul.appendChild(li);
+    }
+    document.body.appendChild(ul);
+    
+    const liveList = ul.children; // Live HTMLCollection
+    
+    let iterations = 0;
+    for(let i=0; i<liveList.length; i++) {
+      // Mutate the list while iterating
+      if(i === 50) {
+        ul.removeChild(ul.firstElementChild);
+      }
+      iterations++;
+      if(iterations > 1000) throw Error("Infinite loop detected");
+    }
+    
+    document.body.removeChild(ul);
+    rec("Iterator Invalidation", "PASS", `Live collection survived mutation (${iterations} iterations)`);
+  } catch(e) {
+    rec("Iterator Invalidation", "WARN", String(e));
+  }
+}
+
+/* 5. TypedArray Buffer Reallocation */
+function probeTypedArrayResize() {
+  log("Probing TypedArray reallocation...");
+  try {
+    // In modern JS, ArrayBuffer is resizable. In 605, it's not. 
+    // We test if growing a shared buffer causes a stale pointer.
+    let ab = new ArrayBuffer(1024);
+    let view = new Uint8Array(ab);
+    view[0] = 0xAA;
+    
+    // Allocate massive memory to force GC/realloc
+    let stress = [];
+    for(let i=0; i<100; i++) stress.push(new Uint8Array(1024*1024));
+    
+    // Check if view still points to valid memory
+    const check = view[0] === 0xAA;
+    stress = null;
+    
+    rec("TypedArray Realloc", check ? "PASS" : "FAIL", `Buffer integrity: ${check}`);
+  } catch(e) {
+    rec("TypedArray Realloc", "WARN", String(e));
+  }
+}
+
+/* 6. DOM Range / Selection Off-By-One */
+function probeDOMRange() {
+  log("Probing DOM Range...");
+  try {
+    const div = document.createElement("div");
+    div.innerHTML = "<p>Hello</p><p>World</p>";
+    document.body.appendChild(div);
+    
+    const range = document.createRange();
+    range.setStart(div.firstChild.firstChild, 5); // End of "Hello"
+    range.setEnd(div.lastChild.firstChild, 5);    // End of "World"
+    
+    const fragment = range.cloneContents();
+    const len = fragment.textContent.length;
+    
+    document.body.removeChild(div);
+    rec("DOM Range", "PASS", `Cloned range text length: ${len}`);
+  } catch(e) {
+    rec("DOM Range", "WARN", String(e));
+  }
+}
+
+/* 7. CSS / Style Engine (Parser) */
+function probeCSS() {
+  log("Probing CSS parser...");
+  try {
+    const el = document.createElement("div");
+    // Deeply nested / malformed CSS
+    let css = "color:red;";
+    for(let i=0; i<1000; i++) css += "background:url(data:image/png;base64,";
+    el.style.cssText = css;
+    
+    rec("CSS Parser", "PASS", `Style parsed, length=${el.style.cssText.length}`);
+  } catch(e) {
+    rec("CSS Parser", "WARN", String(e));
+  }
+}
+
+/* 8. XML / DOMParser */
+function probeDOMParser() {
+  log("Probing DOMParser...");
+  try {
+    const parser = new DOMParser();
+    let xml = "<root>";
+    for(let i=0; i<1000; i++) xml += "<tag" + i + ">";
+    xml += "text";
+    for(let i=0; i<1000; i++) xml += "</tag" + i + ">";
+    xml += "</root>";
+    
+    const doc = parser.parseFromString(xml, "text/xml");
+    rec("DOMParser", "PASS", `Parsed ${doc.querySelectorAll("*").length} elements`);
+  } catch(e) {
+    rec("DOMParser", "WARN", String(e));
+  }
+}
+
+async function run() {
+  $("results").innerHTML = "";
+  await probeDetachedDOM();
+  await probeArrayBufferDetach();
+  probePrototypePollution();
+  probeIteratorInvalidation();
+  probeTypedArrayResize();
+  probeDOMRange();
+  probeCSS();
+  probeDOMParser();
+  log("API probes complete.");
+}
+
+$("run").addEventListener("click", run);
+log("Ready.");
 </script>
 </body>
 </html>

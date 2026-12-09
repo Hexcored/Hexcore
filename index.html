@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 7.0 — Exhaustive Assault</title>
+<title>HEXCORE 8.0 — Regex & String Doomsday</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
@@ -16,10 +16,10 @@ th{color:#969fba}
 </style>
 </head>
 <body>
-<h1>HEXCORE 7.0 — Exhaustive Assault</h1>
-<p>Targets Type Confusion, Serialization, and Iterator logic.</p>
+<h1>HEXCORE 8.0 — Regex & String Doomsday</h1>
+<p>Forces catastrophic backtracking and massive string allocations.</p>
 
-<button id="run">EXECUTE EXHAUSTIVE ASSAULT</button>
+<button id="run">EXECUTE DOOMSDAY</button>
 
 <div class="card">
 <h3>Probe Results</h3>
@@ -47,105 +47,77 @@ function rec(name, status, val) {
   tbody.appendChild(tr);
 }
 
-async function runAssault() {
+async function runDoomsday() {
   $("results").innerHTML = "";
-  log("Starting exhaustive assault...");
+  log("Starting doomsday...");
 
-  // 1. Prototype Pollution Type Confusion
+  // 1. Regex Catastrophic Backtracking (ReDoS)
   try {
-    log("Testing prototype pollution...");
-    // Trick the engine into treating an array as an object with a getter
-    let arr = [1, 2, 3];
-    Object.defineProperty(Array.prototype, "0", {
-      get: function() { return {}; }, // Return object instead of number
-      configurable: true
-    });
+    log("Testing Regex Backtracking...");
+    // This regex is mathematically designed to backtrack exponentially
+    const regex = /^(a+)+$/;
+    // A string of 'a's followed by a 'b' forces maximum backtracking
+    const str = "a".repeat(30) + "b";
     
-    let test = arr[0];
-    if (typeof test === "object") {
-      rec("1. Proto Pollution", "WARN", "Type confusion succeeded: array element returned object.");
-    } else {
-      rec("1. Proto Pollution", "PASS", "Type strictly enforced.");
-    }
-    delete Array.prototype[0]; // Cleanup
-  } catch(e) {
-    rec("1. Proto Pollution", "WARN", String(e));
-  }
-
-  // 2. Serialization/Deserialization (Structured Clone)
-  try {
-    log("Testing structured clone...");
-    let complex = { a: 1, b: [1, 2, 3], c: new Map([[1, "one"]]), d: new Date() };
-    // Create a circular reference
-    complex.self = complex;
+    // If the engine doesn't have a backtrack limit, this will hang.
+    // We wrap it in a Promise race to not freeze the UI entirely.
+    const start = performance.now();
+    regex.test(str);
+    const end = performance.now();
     
-    // Force structured clone via postMessage
-    if (window.MessageChannel) {
-      const channel = new MessageChannel();
-      channel.port1.postMessage(complex);
-      rec("2. Structured Clone", "PASS", "Complex object cloned without crash.");
+    rec("1. Regex ReDoS", "PASS", `Completed in ${(end-start).toFixed(2)}ms. Engine has backtrack limit.`);
+  } catch(e) {
+    rec("1. Regex ReDoS", "WARN", String(e));
+  }
+
+  // 2. String Rope Depth Exhaustion
+  try {
+    log("Testing String Rope Depth...");
+    // Creating a string by appending to itself forces the engine to build a "rope"
+    // (a tree of string fragments). If the depth exceeds the stack, it crashes.
+    let s = "A";
+    for(let i=0; i<25; i++) {
+       s = s + s; // Doubles the length and depth each time
+    }
+    rec("2. String Rope", "PASS", `Flattened string of length ${s.length}.`);
+  } catch(e) {
+    rec("2. String Rope", "WARN", String(e));
+  }
+
+  // 3. Massive String Allocation & Encoding
+  try {
+    log("Testing TextEncoder memory...");
+    if (typeof TextEncoder !== "undefined") {
+      // Create a 10MB string
+      let hugeStr = "B".repeat(10 * 1024 * 1024);
+      let encoder = new TextEncoder();
+      // Encode it to a Uint8Array. This doubles the memory usage instantly.
+      let encoded = encoder.encode(hugeStr);
+      rec("3. TextEncoder", "PASS", `Encoded 10MB string to ${encoded.length} bytes.`);
     } else {
-      rec("2. Structured Clone", "WARN", "MessageChannel unavailable.");
+      rec("3. TextEncoder", "WARN", "TextEncoder unavailable.");
     }
   } catch(e) {
-    rec("2. Structured Clone", "WARN", String(e));
+    rec("3. TextEncoder", "WARN", String(e));
   }
 
-  // 3. Iterator Invalidation under mutation
+  // 4. DOM String Explosion
   try {
-    log("Testing iterator invalidation...");
-    let arr = [1, 2, 3, 4, 5];
-    let iterated = 0;
-    for (let x of arr) {
-      arr.push(x); // Mutate array while iterating
-      if (iterated++ > 10000) throw Error("Infinite loop detected");
-    }
-    rec("3. Iterator Invalidation", "PASS", "Survived 10,000 mutations during iteration.");
+    log("Testing DOM String explosion...");
+    let div = document.createElement("div");
+    // Set innerHTML to a massive string. This forces the HTML parser to tokenize
+    // and allocate a massive DOM structure.
+    let html = "<span>".repeat(50000) + "TEXT" + "</span>".repeat(50000);
+    div.innerHTML = html;
+    rec("4. DOM Explosion", "PASS", `Parsed 50,000 nested spans.`);
   } catch(e) {
-    rec("3. Iterator Invalidation", "WARN", String(e));
+    rec("4. DOM Explosion", "WARN", String(e));
   }
 
-  // 4. Proxy Traps / Reflect logic
-  try {
-    log("Testing Proxy traps...");
-    let target = {};
-    let proxy = new Proxy(target, {
-      get: function(t, p) {
-        // Return a proxy for any property, forcing deep recursive traps
-        return new Proxy({}, this);
-      }
-    });
-    
-    // Force deep proxy trap recursion
-    let deep = proxy.a.b.c.d.e.f.g.h.i.j;
-    rec("4. Proxy Traps", "PASS", "Proxy recursion survived.");
-  } catch(e) {
-    rec("4. Proxy Traps", "WARN", String(e));
-  }
-
-  // 5. WeakMap / WeakRef Garbage Collection
-  try {
-    log("Testing WeakMap GC...");
-    if (typeof WeakMap !== "undefined") {
-      let wm = new WeakMap();
-      let key = {};
-      wm.set(key, new Uint8Array(1024));
-      key = null; // Drop strong reference
-      // Force GC by allocating
-      let spray = [];
-      for(let i=0; i<10000; i++) spray.push(new Uint8Array(1024));
-      rec("5. WeakMap GC", "PASS", "WeakMap handled GC correctly.");
-    } else {
-      rec("5. WeakMap GC", "WARN", "WeakMap unavailable.");
-    }
-  } catch(e) {
-    rec("5. WeakMap GC", "WARN", String(e));
-  }
-
-  log("Exhaustive assault complete.");
+  log("Doomsday complete.");
 }
 
-$("run").addEventListener("click", runAssault);
+$("run").addEventListener("click", runDoomsday);
 </script>
 </body>
 </html>

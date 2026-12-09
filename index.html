@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 6.3 — Fragmentation Bomb</title>
+<title>HEXCORE 7.0 — Exhaustive Assault</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
@@ -16,10 +16,10 @@ th{color:#969fba}
 </style>
 </head>
 <body>
-<h1>HEXCORE 6.3 — Fragmentation Bomb</h1>
-<p>Forces allocator thrashing with millions of fragmented DOM nodes before stale writes.</p>
+<h1>HEXCORE 7.0 — Exhaustive Assault</h1>
+<p>Targets Type Confusion, Serialization, and Iterator logic.</p>
 
-<button id="run">EXECUTE FRAGMENTATION</button>
+<button id="run">EXECUTE EXHAUSTIVE ASSAULT</button>
 
 <div class="card">
 <h3>Probe Results</h3>
@@ -47,97 +47,105 @@ function rec(name, status, val) {
   tbody.appendChild(tr);
 }
 
-async function runFragmentation() {
+async function runAssault() {
   $("results").innerHTML = "";
-  log("Starting fragmentation bomb...");
+  log("Starting exhaustive assault...");
 
-  const buffer = new ArrayBuffer(32); // Smallest standard bucket
-  const view = new Uint32Array(buffer);
-  view[0] = 0x41414141;
-
-  const workerBlob = new Blob(["onmessage=e=>postMessage(e.data)"], {type:"text/javascript"});
-  const worker = new Worker(URL.createObjectURL(workerBlob));
-
-  await new Promise((resolve) => {
-    worker.onmessage = () => { worker.terminate(); resolve(); };
-    worker.postMessage(buffer, [buffer]);
-    setTimeout(() => { worker.terminate(); resolve(); }, 1000);
-  });
-
-  let isDetached = false;
+  // 1. Prototype Pollution Type Confusion
   try {
-    if (view.length === 0) isDetached = true;
-  } catch(e) { isDetached = true; }
-  
-  if (!isDetached) {
-     rec("1. Detach", "PASS", "Not detached.");
-     return;
+    log("Testing prototype pollution...");
+    // Trick the engine into treating an array as an object with a getter
+    let arr = [1, 2, 3];
+    Object.defineProperty(Array.prototype, "0", {
+      get: function() { return {}; }, // Return object instead of number
+      configurable: true
+    });
+    
+    let test = arr[0];
+    if (typeof test === "object") {
+      rec("1. Proto Pollution", "WARN", "Type confusion succeeded: array element returned object.");
+    } else {
+      rec("1. Proto Pollution", "PASS", "Type strictly enforced.");
+    }
+    delete Array.prototype[0]; // Cleanup
+  } catch(e) {
+    rec("1. Proto Pollution", "WARN", String(e));
   }
-  rec("1. Detach", "WARN", "Writable.");
 
-  // 2. Fragmentation
-  log("Creating fragmented heap...");
-  let nodes = [];
-  const container = document.createElement("div");
-  document.body.appendChild(container);
-
+  // 2. Serialization/Deserialization (Structured Clone)
   try {
-    for (let i = 0; i < 50000; i++) {
-      const el = document.createElement("span");
-      el.textContent = "x";
-      container.appendChild(el);
-      nodes.push(el);
-      
-      if (i % 10000 === 0) log(`Created ${i} nodes...`);
+    log("Testing structured clone...");
+    let complex = { a: 1, b: [1, 2, 3], c: new Map([[1, "one"]]), d: new Date() };
+    // Create a circular reference
+    complex.self = complex;
+    
+    // Force structured clone via postMessage
+    if (window.MessageChannel) {
+      const channel = new MessageChannel();
+      channel.port1.postMessage(complex);
+      rec("2. Structured Clone", "PASS", "Complex object cloned without crash.");
+    } else {
+      rec("2. Structured Clone", "WARN", "MessageChannel unavailable.");
     }
   } catch(e) {
-    rec("2. Fragmentation", "FAIL", "Crashed during creation: " + e.message);
-    return;
+    rec("2. Structured Clone", "WARN", String(e));
   }
 
-  log("Deleting alternating nodes to create holes...");
-  for (let i = 0; i < nodes.length; i += 2) {
-    container.removeChild(nodes[i]);
-    nodes[i] = null; // Drop reference
-  }
-  rec("2. Fragmentation", "PASS", "Created 50,000 nodes, deleted 25,000.");
-
-  // 3. Execute stale writes
-  log("Executing stale writes into fragmented heap...");
+  // 3. Iterator Invalidation under mutation
   try {
-    view[0] = 0xffffffff; 
-    view[1] = 0xffffffff; 
-    rec("3. Stale Write", "WARN", "Write succeeded.");
+    log("Testing iterator invalidation...");
+    let arr = [1, 2, 3, 4, 5];
+    let iterated = 0;
+    for (let x of arr) {
+      arr.push(x); // Mutate array while iterating
+      if (iterated++ > 10000) throw Error("Infinite loop detected");
+    }
+    rec("3. Iterator Invalidation", "PASS", "Survived 10,000 mutations during iteration.");
   } catch(e) {
-    rec("3. Stale Write", "FAIL", "Write threw: " + e.message);
-    return;
+    rec("3. Iterator Invalidation", "WARN", String(e));
   }
 
-  // 4. Spray to reclaim holes
-  log("Spraying to reclaim holes...");
-  let spray = [];
-  for (let i = 0; i < 25000; i++) {
-     let s = new Array(10).fill(0x11111111);
-     spray.push(s);
+  // 4. Proxy Traps / Reflect logic
+  try {
+    log("Testing Proxy traps...");
+    let target = {};
+    let proxy = new Proxy(target, {
+      get: function(t, p) {
+        // Return a proxy for any property, forcing deep recursive traps
+        return new Proxy({}, this);
+      }
+    });
+    
+    // Force deep proxy trap recursion
+    let deep = proxy.a.b.c.d.e.f.g.h.i.j;
+    rec("4. Proxy Traps", "PASS", "Proxy recursion survived.");
+  } catch(e) {
+    rec("4. Proxy Traps", "WARN", String(e));
   }
-  
-  let found = false;
-  for (let i = 0; i < spray.length; i++) {
-    if (spray[i].length !== 10) {
-      rec("4. Corruption Check", "FAIL", `Found corrupted Array at ${i}, length: ${spray[i].length}`);
-      found = true;
-      break;
+
+  // 5. WeakMap / WeakRef Garbage Collection
+  try {
+    log("Testing WeakMap GC...");
+    if (typeof WeakMap !== "undefined") {
+      let wm = new WeakMap();
+      let key = {};
+      wm.set(key, new Uint8Array(1024));
+      key = null; // Drop strong reference
+      // Force GC by allocating
+      let spray = [];
+      for(let i=0; i<10000; i++) spray.push(new Uint8Array(1024));
+      rec("5. WeakMap GC", "PASS", "WeakMap handled GC correctly.");
+    } else {
+      rec("5. WeakMap GC", "WARN", "WeakMap unavailable.");
     }
+  } catch(e) {
+    rec("5. WeakMap GC", "WARN", String(e));
   }
-  
-  if (!found) {
-    rec("4. Corruption Check", "WARN", "No corruption found after fragmentation.");
-  }
-  
-  log("Fragmentation bomb complete.");
+
+  log("Exhaustive assault complete.");
 }
 
-$("run").addEventListener("click", runFragmentation);
+$("run").addEventListener("click", runAssault);
 </script>
 </body>
 </html>

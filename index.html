@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 4.0 — GC Lifetime Corruptor</title>
+<title>HEXCORE 4.1 — Memory Leak Hunter</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
@@ -16,10 +16,10 @@ th{color:#969fba}
 </style>
 </head>
 <body>
-<h1>HEXCORE 4.0 — GC Lifetime Corruptor</h1>
-<p>Targets JS/C++ lifetime boundaries by forcing GC during DOM mutation events.</p>
+<h1>HEXCORE 4.1 — Memory Leak Hunter</h1>
+<p>Attempts to leak pointers via uninitialized ArrayBuffer reads and Atomics timing.</p>
 
-<button id="run">EXECUTE LIFETIME CORRUPTION</button>
+<button id="run">EXECUTE LEAK SEARCH</button>
 
 <div class="card">
 <h3>Probe Results</h3>
@@ -47,88 +47,101 @@ function rec(name, status, val) {
   tbody.appendChild(tr);
 }
 
-async function runLifetimeCorruption() {
+async function runLeakSearch() {
   $("results").innerHTML = "";
-  log("Starting GC lifetime corruption...");
+  log("Starting memory leak search...");
 
-  let leakedNodes = [];
-  let observer;
-
+  // 1. Uninitialized ArrayBuffer Read
   try {
-    // 1. Setup MutationObserver to intercept the exact moment of detachment
-    observer = new MutationObserver((mutations) => {
-      for (let m of mutations) {
-        if (m.removedNodes.length > 0) {
-          // Node was removed from DOM. Force a GC cycle immediately.
-          // We allocate a massive array to force the engine to run GC.
-          let forceGC = new Array(100000).fill(0x41414141);
-          
-          // Try to access the removed node, which C++ might have freed
-          for (let node of m.removedNodes) {
-            try {
-              let test = node.textContent;
-              let child = node.firstChild;
-              leakedNodes.push(node); // Hold reference
-            } catch(e) {
-              rec("UAF Trigger", "FAIL", "Exception on freed node: " + e.message);
-            }
-          }
-        }
-      }
-    });
-
-    observer.observe(document.body, { childList: true, subtree: true });
-    rec("1. Observer Setup", "PASS", "MutationObserver active.");
-
-    // 2. The Loop
-    log("Creating and destroying nodes to stress lifetime...");
-    for (let i = 0; i < 5000; i++) {
-      // Create a complex DOM structure
-      let div = document.createElement("div");
-      let span = document.createElement("span");
-      let text = document.createTextNode("x".repeat(100));
-      
-      span.appendChild(text);
-      div.appendChild(span);
-      
-      // Attach to DOM
-      document.body.appendChild(div);
-      
-      // Save a JS reference to the inner span
-      let savedSpan = span; 
-      
-      // Remove the parent (div) from DOM. This detaches the span.
-      // The observer will fire, forcing GC, and try to access savedSpan.
-      div.remove();
-      
-      // Try to use savedSpan after GC has been forced
-      try {
-        savedSpan.textContent = "Y"; 
-        if (savedSpan.textContent !== "Y") throw Error("Corruption detected");
-      } catch(e) {
-        rec("2. UAF Check", "FAIL", `Crashed accessing detached node at iter ${i}: ${e.message}`);
-        break;
-      }
-      
-      // Drop references occasionally to allow real GC
-      if (i % 100 === 0) {
-        leakedNodes = [];
-        await new Promise(r => setTimeout(r, 0));
-      }
+    // Try to allocate a buffer and read it without zeroing
+    const ab = new ArrayBuffer(1024);
+    const view = new Uint32Array(ab);
+    
+    // Sometimes engines leave uninitialized memory if allocation is fast
+    let leak = [];
+    for(let i=0; i<view.length; i++) {
+       if (view[i] !== 0) leak.push(view[i]);
     }
-
-    rec("2. Loop Complete", "PASS", "Survived 5000 DOM lifetime mutations.");
-
+    
+    if (leak.length > 0) {
+       rec("1. Uninitialized Read", "FAIL", `Leaked ${leak.length} values: ${leak.slice(0,5).join(", ")}`);
+       return;
+    } else {
+       rec("1. Uninitialized Read", "PASS", "Buffer zeroed by OS/Engine.");
+    }
   } catch(e) {
-    rec("Fatal", "FAIL", String(e));
-  } finally {
-    if (observer) observer.disconnect();
+    rec("1. Uninitialized Read", "WARN", String(e));
+  }
+
+  // 2. Out-of-Bounds Float/Int Confusion (If JIT existed, it doesn't, but we try)
+  try {
+    // Create an object, try to use Array prototype methods to leak memory
+    let arr = [1.1, 2.2, 3.3];
+    let obj = {a: 1, b: 2};
+    
+    // If we can manipulate the length, we can read past the array
+    arr.length = 100000; 
+    let oob = arr[50000];
+    
+    if (oob !== undefined) {
+      rec("2. OOB Read", "FAIL", `Read past array: ${oob}`);
+    } else {
+      rec("2. OOB Read", "PASS", "OOB read returns undefined.");
+    }
+  } catch(e) {
+    rec("2. OOB Read", "WARN", String(e));
+  }
+
+  // 3. Atomics Timing Side-Channel (Meltdown/Spectre style)
+  try {
+    if (typeof Atomics === "undefined") throw Error("Atomics not available");
+    
+    // Create a shared buffer if possible. If not, try a normal one.
+    // Earlier probe said SharedArrayBuffer was false, but Atomics was true.
+    // We'll try to use Atomics.wait on a regular ArrayBuffer (will likely throw).
+    
+    let sab;
+    try {
+      sab = new SharedArrayBuffer(1024);
+    } catch(e) {
+      // Fallback to regular buffer if SAB is blocked
+      sab = new ArrayBuffer(1024);
+    }
+    
+    const view = new Int32Array(sab);
+    
+    // Try to use Atomics to cause a timing side channel
+    const start = performance.now();
+    try {
+      Atomics.wait(view, 0, 0, 10);
+    } catch(e) {
+      // Atomics.wait might throw on main thread
+    }
+    const end = performance.now();
+    
+    rec("3. Atomics Timing", "PASS", `Atomics.wait blocked or completed in ${(end-start).toFixed(2)}ms`);
+  } catch(e) {
+    rec("3. Atomics Timing", "WARN", String(e));
+  }
+
+  // 4. Uninitialized Object properties
+  try {
+    // Sometimes a new object has garbage in its properties if not fully initialized
+    let obj = {};
+    let keys = Object.keys(obj);
+    if (keys.length > 0) {
+       rec("4. Uninitialized Props", "FAIL", `Object leaked keys: ${keys.join(", ")}`);
+    } else {
+       rec("4. Uninitialized Props", "PASS", "Object cleanly initialized.");
+    }
+  } catch(e) {
+    rec("4. Uninitialized Props", "WARN", String(e));
   }
   
-  log("Lifetime corruption probe complete.");
+  log("Leak search complete.");
 }
 
-$("run").addEventListener("click", runLifetimeCorruption);
+$("run").addEventListener("click", runLeakSearch);
 </script>
 </body>
 </html>

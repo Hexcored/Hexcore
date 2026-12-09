@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HEXCORE 14.04 — Dynamic Kernel Scanner</title>
 <style>
-/* ... (your CSS is fine, keep it the same) ... */
 :root{color-scheme:dark;--bg:#090a12;--panel:#131525;--border:#292d46;--purple:#a78bfa;--green:#65e6ad;--yellow:#f5ca72;--red:#ff718b;--text:#edf0ff;--muted:#969fba}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#24163d,var(--bg) 55%);color:var(--text);font-family:Arial,sans-serif}
@@ -83,8 +82,9 @@ Imports core.js and mem.js from the repository. This executes the real WebKit ex
 </main>
 
 <script type="module">
-import { establishPrimitive } from './core.js';
-import { installWindowP } from './mem.js';
+// Added ?v=2 to force the PS4 browser to bypass its cache and load the new files
+import { establishPrimitive } from './core.js?v=2';
+import { installWindowP } from './mem.js?v=2';
 
 const $ = id => document.getElementById(id);
 const log = m => { const b=$("log"); b.textContent += "\n"+new Date().toLocaleTimeString()+" | "+m; b.scrollTop=b.scrollHeight; };

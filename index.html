@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 6.1 — OOM Thrash</title>
+<title>HEXCORE 6.2 — Storage Exhaustion</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
@@ -16,10 +16,10 @@ th{color:#969fba}
 </style>
 </head>
 <body>
-<h1>HEXCORE 6.1 — OOM Thrash</h1>
-<p>Hits the OOM limit, then executes stale writes while GC is panicking.</p>
+<h1>HEXCORE 6.2 — Storage Exhaustion</h1>
+<p>Fills browser storage until quota fails, then executes stale writes during the error state.</p>
 
-<button id="run">EXECUTE OOM THRASH</button>
+<button id="run">EXECUTE STORAGE EXHAUSTION</button>
 
 <div class="card">
 <h3>Probe Results</h3>
@@ -47,9 +47,9 @@ function rec(name, status, val) {
   tbody.appendChild(tr);
 }
 
-async function runOOMThrash() {
+async function runStorageExhaustion() {
   $("results").innerHTML = "";
-  log("Starting OOM thrash...");
+  log("Starting storage exhaustion...");
 
   // 1. Setup the detached buffer
   const buffer = new ArrayBuffer(64);
@@ -76,61 +76,43 @@ async function runOOMThrash() {
   }
   rec("1. Detach", "WARN", "Writable.");
 
-  // 2. Hit the OOM limit
-  log("Hitting OOM limit...");
-  let spray = [];
-  let hitOOM = false;
+  // 2. Exhaust Storage
+  log("Filling localStorage...");
+  let quotaHit = false;
+  let data = "A".repeat(1024 * 1024); // 1MB string
+  let count = 0;
   
   try {
-    for (let i = 0; i < 10000; i++) {
-      let arr = new Array(100000); // Large allocations
-      arr.fill(0x11111111);
-      spray.push(arr);
+    while (true) {
+      localStorage.setItem("bomb_" + count, data);
+      count++;
+      if (count % 10 === 0) log(`Wrote ${count} MB to localStorage...`);
     }
   } catch(e) {
-    hitOOM = true;
-    rec("2. OOM Hit", "PASS", "Caught: " + e.message);
+    quotaHit = true;
+    rec("2. Storage Limit", "PASS", "Hit quota after " + count + " MB: " + e.message.slice(0, 40));
   }
 
-  if (!hitOOM) {
-    rec("2. OOM Hit", "WARN", "Did not hit OOM (system has too much RAM).");
-  }
-
-  // 3. Execute stale writes while GC is thrashing
-  log("Executing stale writes during GC thrash...");
+  // 3. Execute stale write during quota failure state
+  log("Executing stale write during quota failure...");
   try {
     view[0] = 0xffffffff; 
     view[1] = 0xffffffff; 
     rec("3. Stale Write", "WARN", "Write succeeded.");
   } catch(e) {
     rec("3. Stale Write", "FAIL", "Write threw: " + e.message);
-    return;
   }
 
-  // 4. Free some memory and scan for corruption
-  log("Freeing some memory and scanning...");
-  spray.length = Math.floor(spray.length / 2); // Drop half to let GC breathe
-  
-  let found = false;
-  for (let i = 0; i < spray.length; i++) {
-    const item = spray[i];
-    if (Array.isArray(item)) {
-      if (item.length !== 100000) {
-        rec("4. Corruption Check", "FAIL", `Found corrupted Array at ${i}, length: ${item.length}`);
-        found = true;
-        break;
-      }
-    }
+  // 4. Clean up to prevent permanent storage lock
+  log("Cleaning up storage...");
+  for (let i = 0; i < count; i++) {
+    localStorage.removeItem("bomb_" + i);
   }
   
-  if (!found) {
-    rec("4. Corruption Check", "WARN", "No corruption found after OOM thrash.");
-  }
-  
-  log("OOM thrash complete.");
+  log("Storage exhaustion complete.");
 }
 
-$("run").addEventListener("click", runOOMThrash);
+$("run").addEventListener("click", runStorageExhaustion);
 </script>
 </body>
 </html>

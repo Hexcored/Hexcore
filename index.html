@@ -3,115 +3,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HEXCORE 1.2 — 14.04 Chain Host</title>
+<title>HEXCORE 1.4 — Console Survey</title>
 <style>
 :root{color-scheme:dark;--bg:#090a12;--panel:#131525;--border:#292d46;--purple:#a78bfa;--green:#65e6ad;--yellow:#f5ca72;--red:#ff718b;--text:#edf0ff;--muted:#969fba}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#24163d,var(--bg) 55%);color:var(--text);font-family:Arial,sans-serif}
-main{max-width:1000px;margin:auto;padding:22px 15px 60px}
-header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+body{margin:0;background:radial-gradient(ellipse at top,#24163d,var(--bg) 55%);color:var(--text);font-family:Arial,sans-serif;font-size:16px}
+main{max-width:1000px;margin:auto;padding:18px 14px 50px}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .brand{color:var(--purple);font-weight:bold;letter-spacing:4px}
 .version{color:var(--muted);font-size:12px}
-h1{font-size:34px;margin:25px 0 5px}h1 span{color:var(--purple)}
-.subtitle{color:var(--muted);margin-bottom:25px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:17px;margin:13px 0}
+h1{font-size:32px;margin:22px 0 4px}h1 span{color:var(--purple)}
+.subtitle{color:var(--muted);margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;margin:12px 0}
 .card h2{font-size:16px;margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.stat{font-size:25px;font-weight:bold;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.stat{font-size:22px;font-weight:bold;margin:6px 0;overflow-wrap:anywhere}
 .muted{color:var(--muted);font-size:13px}
-button{background:#30204e;color:white;border:1px solid #694a9b;border-radius:9px;padding:12px 15px;font-weight:bold;cursor:pointer}
+button{background:#30204e;color:white;border:1px solid #694a9b;border-radius:9px;padding:14px 16px;font-weight:bold;cursor:pointer;font-size:15px}
 button:disabled{opacity:.4}
 .secondary{background:#171a29;border-color:var(--border)}
-.actions{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
 table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
 th{color:var(--muted)}
 .PASS{color:var(--green)}.WARN{color:var(--yellow)}.FAIL{color:var(--red)}.INFO{color:var(--purple)}
-#progress{height:7px;background:#25283b;border-radius:10px;overflow:hidden;margin:15px 0}
+#progress{height:8px;background:#25283b;border-radius:10px;overflow:hidden;margin:14px 0}
 #bar{width:0%;height:100%;background:var(--purple);transition:width .2s}
-#log{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}
-textarea{width:100%;background:#090b14;color:white;border:1px solid var(--border);border-radius:8px;padding:10px}
-.notice{border:1px solid #65512e;background:#241d12;color:#f5dfb2;padding:13px;border-radius:10px;font-size:13px}
-footer{color:var(--muted);font-size:12px;margin-top:30px}
+#log{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}
+.notice{border:1px solid #65512e;background:#241d12;color:#f5dfb2;padding:12px;border-radius:10px;font-size:13px}
+#poststatus{font-weight:bold;margin-top:8px}
+footer{color:var(--muted);font-size:12px;margin-top:28px}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <div class="brand">HEXCORE / CHAIN HOST</div>
-  <div class="version">VERSION 1.2.0 · 14.04</div>
+  <div class="brand">HEXCORE / SURVEY</div>
+  <div class="version">VERSION 1.4.0 · 14.04</div>
 </header>
 
-<h1>Chain <span>Host</span></h1>
-<p class="subtitle">PS4 Slim · Firmware 14.04 · WebKit + Kernel Stage Launcher</p>
+<h1>Console <span>Survey</span></h1>
+<p class="subtitle">PS4 Slim · Firmware 14.04 · On-screen recon, auto-post to host</p>
 
 <div class="notice">
-This page is a delivery host. It loads a WebKit stage and a kernel stage
-from files you supply in the same directory. It does not discover exploits.
-Status stays NO CHAIN until real files are present.
-</div>
-
-<div class="grid">
-<section class="card">
-<div class="muted">PLATFORM</div>
-<div class="stat" id="platform">Detecting</div>
-<div class="muted" id="firmware">Firmware unknown</div>
-</section>
-<section class="card">
-<div class="muted">CHAIN STATUS</div>
-<div class="stat" id="chainStatus">NO CHAIN</div>
-<div class="muted" id="chainDetail">No WebKit/kernel files detected.</div>
-</section>
-<section class="card">
-<div class="muted">WEBKIT STAGE</div>
-<div class="stat" id="wkStatus">—</div>
-<div class="muted" id="wkDetail">Not run.</div>
-</section>
-<section class="card">
-<div class="muted">KERNEL STAGE</div>
-<div class="stat" id="knStatus">—</div>
-<div class="muted" id="knDetail">Not run.</div>
-</section>
+Results print on this page. When the run finishes it POSTs the JSON to
+<code>/collect</code> on the same server — read it on your PC. No clipboard,
+no download prompt. If the POST fails, the full JSON is shown on-screen to
+read or photograph.
 </div>
 
 <div class="actions">
-<button id="probe">PROBE ENVIRONMENT</button>
-<button id="detect" class="secondary">DETECT CHAIN FILES</button>
-<button id="run" class="secondary">RUN CHAIN</button>
-<button id="export" class="secondary">EXPORT REPORT</button>
+<button id="run">RUN FULL SURVEY</button>
+<button class="secondary" id="post">RE-POST TO HOST</button>
 </div>
-
 <div id="progress"><div id="bar"></div></div>
 
 <section class="card">
-<h2>Environment Probe</h2>
-<table>
-<tr><th>Firmware (parsed)</th><td id="k-fw">—</td></tr>
-<tr><th>WebKit build tag</th><td id="k-wk">—</td></tr>
-<tr><th>WASM compile</th><td id="k-wasm">—</td></tr>
-<tr><th>SharedArrayBuffer</th><td id="k-sab">—</td></tr>
-<tr><th>JIT cold / warm (ms)</th><td id="k-jit">—</td></tr>
-<tr><th>Heap limit</th><td id="k-heap">—</td></tr>
-<tr><th>Kernel R/W primitive</th><td id="k-prim">NONE (sandbox context)</td></tr>
-</table>
+<h2>Summary</h2>
+<div class="grid">
+<div><div class="muted">PLATFORM</div><div class="stat" id="s-platform">—</div></div>
+<div><div class="muted">FIRMWARE</div><div class="stat" id="s-fw">—</div></div>
+<div><div class="muted">WEBKIT</div><div class="stat" id="s-wk">—</div></div>
+<div><div class="muted">PROBES</div><div class="stat" id="s-count">0</div></div>
+</div>
+<div id="poststatus" class="muted">Not posted.</div>
 </section>
 
 <section class="card">
-<h2>Chain Stages</h2>
+<h2>Probe Results</h2>
 <table>
-<thead><tr><th>STAGE</th><th>RESULT</th><th>DETAILS</th></tr></thead>
-<tbody id="stages">
-<tr><td colspan="3" class="muted">Not started.</td></tr>
-</tbody>
+<thead><tr><th>PROBE</th><th>RESULT</th><th>VALUE</th></tr></thead>
+<tbody id="results"><tr><td colspan="3" class="muted">Not started.</td></tr></tbody>
 </table>
 </section>
 
 <section class="card">
 <h2>Live Log</h2>
-<div id="log">HEXCORE 1.2 initialized.</div>
+<div id="log">HEXCORE 1.4 initialized.</div>
 </section>
 
-<footer>HEXCORE 1.2.0 — 14.04 Chain Host. Delivery only; exploits must be supplied.</footer>
+<section class="card">
+<h2>Raw JSON (fallback — on-screen if POST fails)</h2>
+<pre id="json" style="white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 monospace;background:#090b14;border:1px solid #292d46;border-radius:8px;padding:10px;margin:0">Run survey.</pre>
+</section>
+
+<footer>HEXCORE 1.4.0 — Console Survey. Sandbox-only. POSTs to /collect.</footer>
 </main>
 
 <script>
@@ -119,183 +95,134 @@ Status stays NO CHAIN until real files are present.
 const $ = id => document.getElementById(id);
 const log = m => { const b=$("log"); b.textContent += "\n"+new Date().toLocaleTimeString()+" | "+m; b.scrollTop=b.scrollHeight; };
 
-/* ---------- firmware parse ---------- */
 const ua = navigator.userAgent || "";
-const firmware =
-  (ua.match(/PlayStation 4[\/\s]([0-9]+\.[0-9]+)/i) || [])[1]
-  || (ua.match(/System[\/\s]([0-9]+\.[0-9]+)/i) || [])[1]
-  || "Unknown";
-$("platform").textContent = /PlayStation 4/i.test(ua) ? "PlayStation 4" : "Unknown";
-$("firmware").textContent = "Firmware " + firmware;
-$("k-fw").textContent = firmware;
+const survey = { product:"HEXCORE 1.4", date:new Date().toISOString(), ua, probes:[] };
+let count = 0;
 
-/* ---------- chain file detection ---------- */
-/* Expected layout in repo dir (names are the contract; supply your own): */
-const CHAIN = {
-  webkit: ["./webkit.js", "./webkit-stage.js", "./exploit.js"],
-  kernel: ["./kernel.js", "./kernel-stage.js", "./afterglow-g.js"],
-  payload: ["./hen1404.bin", "./payload.bin"],
-  offsets: ["./ps4_offsets.js", "./offsets.js"]
-};
-const found = { webkit:null, kernel:null, payload:null, offsets:null };
-
-async function fileExists(url){
-  try {
-    const r = await fetch(url, {method:"GET", cache:"no-store"});
-    if (!r.ok) return false;
-    const len = r.headers.get("content-length");
-    return len === null || parseInt(len,10) > 0;
-  } catch(e){ return false; }
-}
-
-async function detectChain(){
-  for (const [slot, candidates] of Object.entries(CHAIN)){
-    found[slot] = null;
-    for (const c of candidates){
-      if (await fileExists(c)){ found[slot] = c; break; }
-    }
-  }
-  const have = Object.entries(found).filter(([,v])=>v).map(([k,v])=>k+"="+v);
-  $("chainDetail").textContent = have.length ? have.join("; ") : "No chain files found in ./";
-  $("chainStatus").textContent = have.length ? "CHAIN PRESENT" : "NO CHAIN";
-  log("Chain detect: " + (have.join(", ") || "none"));
-  return found;
-}
-
-/* ---------- environment probe ---------- */
-function webkitProbe(){
-  const wkTag = (ua.match(/AppleWebKit\/([0-9.]+)/) || [])[1] || "not tagged";
-  $("k-wk").textContent = wkTag;
-
-  let wasmOk = false;
-  try { new WebAssembly.Module(new Uint8Array([0,97,115,109,1,0,0,0])); wasmOk = true; } catch(e){}
-  $("k-wasm").textContent = wasmOk ? "supported" : "unavailable";
-  $("k-sab").textContent = (typeof SharedArrayBuffer !== "undefined") ? "exposed" : "absent";
-
-  const t1s=performance.now(); let a=0; for(let i=0;i<200000;i++) a+=i*3;
-  const t1=performance.now()-t1s;
-  const t2s=performance.now(); let b=0; for(let i=0;i<200000;i++) b+=i*3;
-  const t2=performance.now()-t2s;
-  $("k-jit").textContent = t1.toFixed(2)+" / "+t2.toFixed(2)+" (delta "+(t1-t2).toFixed(2)+")";
-
-  $("k-heap").textContent = performance.memory
-    ? Math.round(performance.memory.jsHeapSizeLimit/1048576)+" MB"
-    : "not exposed";
-
-  $("k-prim").textContent = "NONE (sandbox context)";
-
-  log("WebKit "+wkTag+"; WASM="+(wasmOk?"y":"n")+"; SAB="+(typeof SharedArrayBuffer!=="undefined"?"y":"n")+"; JIT delta "+(t1-t2).toFixed(2)+"ms");
-  return { wkTag, wasmOk, sab: typeof SharedArrayBuffer!=="undefined", jitDelta:+(t1-t2).toFixed(2) };
-}
-
-/* ---------- stage runner ---------- */
-const stages = [];
-function addStage(name, status, detail){
-  stages.push({name,status,detail,ts:new Date().toISOString()});
+function rec(name, status, value){
+  survey.probes.push({name,status,value:value===undefined?null:value});
+  count++;
+  $("s-count").textContent = count;
+  $("bar").style.width = Math.min(100, count/25*100)+"%";
   const tr=document.createElement("tr");
-  tr.innerHTML = "<td>"+name+"</td><td class='"+status+"'>"+status+"</td><td>"+detail+"</td>";
-  const tbody=$("stages");
+  const tbody=$("results");
   if (tbody.firstElementChild && tbody.firstElementChild.children.length===1) tbody.innerHTML="";
+  tr.innerHTML="<td></td><td class='"+status+"'>"+status+"</td><td></td>";
+  tr.children[0].textContent=name;
+  tr.children[2].textContent = value===undefined?"":String(value).slice(0,160);
   tbody.appendChild(tr);
 }
 
-function loadScript(url){
-  return new Promise((resolve,reject)=>{
-    const s=document.createElement("script");
-    s.src=url; s.onload=()=>resolve(true);
-    s.onerror=()=>reject(Error("load failed: "+url));
-    document.head.appendChild(s);
+function safe(name, fn){
+  try { const v = fn(); rec(name,"PASS",v); return v; }
+  catch(e){ rec(name,"WARN",String(e)); return null; }
+}
+async function safeAsync(name, fn){
+  try { const v = await fn(); rec(name,"PASS",v); return v; }
+  catch(e){ rec(name,"WARN",String(e)); return null; }
+}
+
+function parseFirmware(){
+  const m = ua.match(/PlayStation 4[\/\s]([0-9]+\.[0-9]+)/i)
+         || ua.match(/System[\/\s]([0-9]+\.[0-9]+)/i)
+         || ua.match(/([0-9]{2}\.[0-9]{2})/);
+  return m ? m[1] : "Unknown";
+}
+const firmware = parseFirmware();
+$("s-fw").textContent = firmware;
+$("s-platform").textContent = /PlayStation 4/i.test(ua) ? "PS4" : "Unknown";
+
+async function postSurvey(){
+  const body = JSON.stringify(survey, null, 2);
+  $("poststatus").textContent = "Posting to /collect …";
+  try {
+    const r = await fetch("/collect", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body
+    });
+    if (!r.ok) throw Error("HTTP "+r.status);
+    const txt = await r.text();
+    $("poststatus").textContent = "POSTED to /collect — " + txt.slice(0,80);
+    log("POST /collect ok: "+r.status);
+  } catch(e){
+    $("poststatus").textContent = "POST FAILED — JSON shown below; read/photograph it. ("+e+")";
+    log("POST /collect failed: "+e);
+  }
+}
+
+async function runSurvey(){
+  $("results").innerHTML=""; count=0; survey.probes.length=0; $("bar").style.width="0%";
+  log("=== SURVEY START ===");
+
+  rec("Firmware (parsed)", firmware==="Unknown"?"WARN":"PASS", firmware);
+  rec("User-Agent","INFO",ua);
+
+  safe("navigator.platform", ()=>navigator.platform);
+  safe("navigator.vendor", ()=>navigator.vendor);
+  safe("navigator.language", ()=>navigator.language);
+  safe("navigator.hardwareConcurrency", ()=>navigator.hardwareConcurrency);
+  safe("navigator.deviceMemory", ()=>navigator.deviceMemory);
+  safe("navigator.maxTouchPoints", ()=>navigator.maxTouchPoints);
+  safe("navigator.onLine", ()=>navigator.onLine);
+  safe("navigator.cookieEnabled", ()=>navigator.cookieEnabled);
+  safe("navigator.plugins.length", ()=>navigator.plugins.length);
+  safe("navigator.mimeTypes.length", ()=>navigator.mimeTypes.length);
+
+  const wk = safe("AppleWebKit tag", ()=>(ua.match(/AppleWebKit\/([0-9.]+)/)||[])[1]||"none");
+  $("s-wk").textContent = wk || "—";
+  safe("WebGL vendor", ()=>{const c=document.createElement("canvas");const g=c.getContext("webgl");if(!g)return "none";const d=g.getExtension("WEBGL_debug_renderer_info");return d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);});
+  safe("WebGL2", ()=>!!document.createElement("canvas").getContext("webgl2"));
+  safe("WASM", ()=>{new WebAssembly.Module(new Uint8Array([0,97,115,109,1,0,0,0]));return "supported";});
+  safe("SharedArrayBuffer", ()=>typeof SharedArrayBuffer!=="undefined");
+  safe("Atomics", ()=>typeof Atomics!=="undefined");
+  safe("BigInt64Array", ()=>typeof BigInt64Array!=="undefined");
+
+  safe("performance.memory", ()=>performance.memory?JSON.stringify({used:performance.memory.usedJSHeapSize,total:performance.memory.totalJSHeapSize,limit:performance.memory.jsHeapSizeLimit}):"not exposed");
+  safe("timeOrigin", ()=>performance.timeOrigin);
+
+  await safeAsync("JIT cold/warm delta (ms)", async ()=>{
+    const t1s=performance.now(); let a=0; for(let i=0;i<300000;i++) a+=i*3; const t1=performance.now()-t1s;
+    const t2s=performance.now(); let b=0; for(let i=0;i<300000;i++) b+=i*3; const t2=performance.now()-t2s;
+    if(a!==b) throw Error("divergence");
+    return +(t1-t2).toFixed(3);
   });
-}
 
-async function runChain(){
-  await detectChain();
-  $("bar").style.width="10%";
-  $("stages").innerHTML="";
+  await safeAsync("Timer resolution (ms)", async ()=>{
+    const d=[];
+    for(let i=0;i<200;i++){const x=performance.now(),y=performance.now();if(y>x)d.push(y-x);}
+    return d.length?+Math.min(...d).toFixed(6):"inconclusive";
+  });
 
-  /* WebKit stage */
-  if (!found.webkit){
-    addStage("WebKit stage","WARN","No WebKit file supplied (".concat(CHAIN.webkit.join("|"),")"));
-    $("wkStatus").textContent="ABSENT"; $("wkDetail").textContent="No webkit.js in repo.";
-    log("WebKit stage skipped: no file.");
-  } else {
-    try {
-      await loadScript(found.webkit);
-      const probe = window.__webkitStage ? window.__webkitStage() : "loaded (no __webkitStage export)";
-      addStage("WebKit stage","PASS","Loaded "+found.webkit+"; "+probe);
-      $("wkStatus").textContent="LOADED"; $("wkDetail").textContent=found.webkit;
-      log("WebKit stage loaded: "+found.webkit);
-    } catch(e){
-      addStage("WebKit stage","FAIL",String(e));
-      $("wkStatus").textContent="FAIL"; $("wkDetail").textContent=String(e);
-      log("WebKit stage failed: "+e);
-    }
-  }
-  $("bar").style.width="45%";
+  safe("Worker", ()=>typeof Worker!=="undefined");
+  safe("Blob", ()=>typeof Blob!=="undefined");
+  safe("WebSocket", ()=>typeof WebSocket!=="undefined");
+  safe("RTCPeerConnection", ()=>typeof RTCPeerConnection!=="undefined");
+  safe("crypto.subtle", ()=>!!(crypto&&crypto.subtle));
+  safe("localStorage", ()=>{try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return true;}catch(e){return false;}});
+  safe("indexedDB", ()=>!!window.indexedDB);
+  safe("fetch", ()=>typeof fetch!=="undefined");
+  safe("XMLHttpRequest", ()=>typeof XMLHttpRequest!=="undefined");
 
-  /* Kernel stage */
-  if (!found.kernel){
-    addStage("Kernel stage","WARN","No kernel file supplied (".concat(CHAIN.kernel.join("|"),")"));
-    $("knStatus").textContent="ABSENT"; $("knDetail").textContent="No kernel.js in repo.";
-    log("Kernel stage skipped: no file.");
-  } else {
-    try {
-      if (found.offsets) await loadScript(found.offsets);
-      await loadScript(found.kernel);
-      const res = window.__kernelStage ? window.__kernelStage(found.payload) : "loaded (no __kernelStage export)";
-      addStage("Kernel stage","PASS","Loaded "+found.kernel+"; "+(typeof res==="string"?res:"stage ran"));
-      $("knStatus").textContent="LOADED"; $("knDetail").textContent=found.kernel;
-      log("Kernel stage loaded: "+found.kernel);
-    } catch(e){
-      addStage("Kernel stage","FAIL",String(e));
-      $("knStatus").textContent="FAIL"; $("knDetail").textContent=String(e);
-      log("Kernel stage failed: "+e);
-    }
-  }
-  $("bar").style.width="80%";
+  safe("Canvas 2D", ()=>{const c=document.createElement("canvas");return !!c.getContext("2d");});
+  safe("OffscreenCanvas", ()=>typeof OffscreenCanvas!=="undefined");
+  safe("DevicePixelRatio", ()=>window.devicePixelRatio);
+  safe("Screen", ()=>window.screen.width+"x"+window.screen.height+" @"+window.screen.colorDepth);
 
-  /* Payload */
-  if (found.payload){
-    addStage("Payload","INFO",found.payload+" present (stager handled by kernel stage)");
-  } else {
-    addStage("Payload","WARN","No hen1404.bin / payload.bin supplied");
-  }
+  await safeAsync("fetch self", async ()=>{const r=await fetch(location.href,{cache:"no-store"});return r.status;});
 
-  /* Primitive status: read what the kernel stage reports */
-  const prim = window.__kernelPrimitiveStatus || "NONE";
-  $("k-prim").textContent = prim;
-  addStage("Kernel R/W primitive", prim==="NONE"?"WARN":"PASS", String(prim));
-
+  survey.firmware = firmware;
+  survey.webkit = wk;
+  survey.memory = performance.memory ? {used:performance.memory.usedJSHeapSize,limit:performance.memory.jsHeapSizeLimit} : null;
+  $("json").textContent = JSON.stringify(survey, null, 2);
   $("bar").style.width="100%";
-  $("chainStatus").textContent = (found.webkit||found.kernel) ? "RAN" : "NO CHAIN";
-  log("Chain run complete.");
+  log("=== SURVEY COMPLETE: "+count+" probes ===");
+  await postSurvey();
 }
 
-/* ---------- export ---------- */
-function exportReport(){
-  const report = {
-    product:"HEXCORE 1.2", date:new Date().toISOString(),
-    userAgent:ua, firmware,
-    chainFiles:found, stages,
-    probe:{ wkTag:$("k-wk").textContent, wasm:$("k-wasm").textContent,
-            sab:$("k-sab").textContent, jit:$("k-jit").textContent,
-            heap:$("k-heap").textContent, primitive:$("k-prim").textContent }
-  };
-  const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
-  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
-  a.download="hexcore-1.2-report.json"; a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-}
-
-/* ---------- wiring ---------- */
-$("probe").addEventListener("click", ()=>{ webkitProbe(); });
-$("detect").addEventListener("click", ()=>{ detectChain(); });
-$("run").addEventListener("click", ()=>{ runChain(); });
-$("export").addEventListener("click", exportReport);
-
-webkitProbe();
-detectChain();
-log("HEXCORE 1.2 READY — supply webkit.js / kernel.js / hen1404.bin to run a chain.");
+$("run").addEventListener("click", runSurvey);
+$("post").addEventListener("click", postSurvey);
+log("HEXCORE 1.4 READY — click RUN FULL SURVEY.");
 </script>
 </body>
 </html>

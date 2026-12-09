@@ -3,930 +3,299 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HEXCORE 1.1</title>
-
+<title>HEXCORE 1.2 — 14.04 Chain Host</title>
 <style>
-:root {
-  color-scheme: dark;
-  --bg:#090a12;
-  --panel:#131525;
-  --border:#292d46;
-  --purple:#a78bfa;
-  --green:#65e6ad;
-  --yellow:#f5ca72;
-  --red:#ff718b;
-  --text:#edf0ff;
-  --muted:#969fba;
-}
-
-* {box-sizing:border-box}
-
-body {
-  margin:0;
-  background:radial-gradient(ellipse at top,#24163d,var(--bg) 55%);
-  color:var(--text);
-  font-family:Arial,sans-serif;
-}
-
-main {
-  max-width:1000px;
-  margin:auto;
-  padding:22px 15px 60px;
-}
-
-header {
-  display:flex;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:10px;
-}
-
-.brand {
-  color:var(--purple);
-  font-weight:bold;
-  letter-spacing:4px;
-}
-
-.version {
-  color:var(--muted);
-  font-size:12px;
-}
-
-h1 {
-  font-size:38px;
-  margin:25px 0 5px;
-}
-
-h1 span {color:var(--purple)}
-
-.subtitle {
-  color:var(--muted);
-  margin-bottom:25px;
-}
-
-.card {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:13px;
-  padding:17px;
-  margin:13px 0;
-}
-
-.card h2 {
-  font-size:16px;
-  margin-top:0;
-}
-
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:12px;
-}
-
-.stat {
-  font-size:25px;
-  font-weight:bold;
-  margin:8px 0;
-}
-
-.muted {
-  color:var(--muted);
-  font-size:13px;
-}
-
-button {
-  background:#30204e;
-  color:white;
-  border:1px solid #694a9b;
-  border-radius:9px;
-  padding:12px 15px;
-  font-weight:bold;
-  cursor:pointer;
-}
-
-button:disabled {
-  opacity:.4;
-}
-
-.secondary {
-  background:#171a29;
-  border-color:var(--border);
-}
-
-.actions {
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin:15px 0;
-}
-
-table {
-  width:100%;
-  border-collapse:collapse;
-  font-size:13px;
-}
-
-td,th {
-  text-align:left;
-  padding:10px 6px;
-  border-bottom:1px solid var(--border);
-  vertical-align:top;
-}
-
-th {color:var(--muted)}
-
-.PASS {color:var(--green)}
-.WARN {color:var(--yellow)}
-.FAIL {color:var(--red)}
-.INFO {color:var(--purple)}
-
-#progress {
-  height:7px;
-  background:#25283b;
-  border-radius:10px;
-  overflow:hidden;
-  margin:15px 0;
-}
-
-#bar {
-  width:0%;
-  height:100%;
-  background:var(--purple);
-  transition:width .2s;
-}
-
-#log {
-  max-height:280px;
-  overflow:auto;
-  white-space:pre-wrap;
-  overflow-wrap:anywhere;
-  font:12px/1.6 monospace;
-}
-
-textarea {
-  width:100%;
-  background:#090b14;
-  color:white;
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:10px;
-}
-
-.notice {
-  border:1px solid #65512e;
-  background:#241d12;
-  color:#f5dfb2;
-  padding:13px;
-  border-radius:10px;
-  font-size:13px;
-}
-
-footer {
-  color:var(--muted);
-  font-size:12px;
-  margin-top:30px;
-}
+:root{color-scheme:dark;--bg:#090a12;--panel:#131525;--border:#292d46;--purple:#a78bfa;--green:#65e6ad;--yellow:#f5ca72;--red:#ff718b;--text:#edf0ff;--muted:#969fba}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#24163d,var(--bg) 55%);color:var(--text);font-family:Arial,sans-serif}
+main{max-width:1000px;margin:auto;padding:22px 15px 60px}
+header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.brand{color:var(--purple);font-weight:bold;letter-spacing:4px}
+.version{color:var(--muted);font-size:12px}
+h1{font-size:34px;margin:25px 0 5px}h1 span{color:var(--purple)}
+.subtitle{color:var(--muted);margin-bottom:25px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:17px;margin:13px 0}
+.card h2{font-size:16px;margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stat{font-size:25px;font-weight:bold;margin:8px 0}
+.muted{color:var(--muted);font-size:13px}
+button{background:#30204e;color:white;border:1px solid #694a9b;border-radius:9px;padding:12px 15px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4}
+.secondary{background:#171a29;border-color:var(--border)}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:10px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted)}
+.PASS{color:var(--green)}.WARN{color:var(--yellow)}.FAIL{color:var(--red)}.INFO{color:var(--purple)}
+#progress{height:7px;background:#25283b;border-radius:10px;overflow:hidden;margin:15px 0}
+#bar{width:0%;height:100%;background:var(--purple);transition:width .2s}
+#log{max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}
+textarea{width:100%;background:#090b14;color:white;border:1px solid var(--border);border-radius:8px;padding:10px}
+.notice{border:1px solid #65512e;background:#241d12;color:#f5dfb2;padding:13px;border-radius:10px;font-size:13px}
+footer{color:var(--muted);font-size:12px;margin-top:30px}
 </style>
 </head>
-
 <body>
 <main>
-
 <header>
-  <div class="brand">HEXCORE / RESEARCH</div>
-  <div class="version">VERSION 1.1.0</div>
+  <div class="brand">HEXCORE / CHAIN HOST</div>
+  <div class="version">VERSION 1.2.0 · 14.04</div>
 </header>
 
-<h1>Memory <span>& Timing</span></h1>
-<p class="subtitle">
-PS4 Slim · Firmware 14.04 · Research Diagnostics
-</p>
+<h1>Chain <span>Host</span></h1>
+<p class="subtitle">PS4 Slim · Firmware 14.04 · WebKit + Kernel Stage Launcher</p>
 
 <div class="notice">
-Tests run inside the browser sandbox. They do not access kernel
-memory, privileged system calls, or protected operating-system
-interfaces. Memory limits are deliberately conservative.
+This page is a delivery host. It loads a WebKit stage and a kernel stage
+from files you supply in the same directory. It does not discover exploits.
+Status stays NO CHAIN until real files are present.
 </div>
 
 <div class="grid">
-
 <section class="card">
 <div class="muted">PLATFORM</div>
 <div class="stat" id="platform">Detecting</div>
 <div class="muted" id="firmware">Firmware unknown</div>
 </section>
-
 <section class="card">
-<div class="muted">MEMORY INFORMATION</div>
-<div class="stat" id="memory">Unavailable</div>
-<div class="muted">Browser-reported estimate, if exposed.</div>
+<div class="muted">CHAIN STATUS</div>
+<div class="stat" id="chainStatus">NO CHAIN</div>
+<div class="muted" id="chainDetail">No WebKit/kernel files detected.</div>
 </section>
-
 <section class="card">
-<div class="muted">TEST STATUS</div>
-<div class="stat" id="status">READY</div>
-<div class="muted" id="testCount">0 tests completed</div>
+<div class="muted">WEBKIT STAGE</div>
+<div class="stat" id="wkStatus">—</div>
+<div class="muted" id="wkDetail">Not run.</div>
 </section>
-
+<section class="card">
+<div class="muted">KERNEL STAGE</div>
+<div class="stat" id="knStatus">—</div>
+<div class="muted" id="knDetail">Not run.</div>
+</section>
 </div>
 
 <div class="actions">
-<button id="run">START FULL DIAGNOSTICS</button>
-<button class="secondary" id="stop">STOP TESTS</button>
-<button class="secondary" id="export">EXPORT REPORT</button>
+<button id="probe">PROBE ENVIRONMENT</button>
+<button id="detect" class="secondary">DETECT CHAIN FILES</button>
+<button id="run" class="secondary">RUN CHAIN</button>
+<button id="export" class="secondary">EXPORT REPORT</button>
 </div>
 
-<div id="progress">
-<div id="bar"></div>
-</div>
+<div id="progress"><div id="bar"></div></div>
 
 <section class="card">
-<h2>Diagnostic Results</h2>
-
+<h2>Environment Probe</h2>
 <table>
-<thead>
-<tr>
-<th>TEST</th>
-<th>RESULT</th>
-<th>DETAILS</th>
-</tr>
-</thead>
-<tbody id="results">
-<tr>
-<td colspan="3" class="muted">Waiting for diagnostics.</td>
-</tr>
+<tr><th>Firmware (parsed)</th><td id="k-fw">—</td></tr>
+<tr><th>WebKit build tag</th><td id="k-wk">—</td></tr>
+<tr><th>WASM compile</th><td id="k-wasm">—</td></tr>
+<tr><th>SharedArrayBuffer</th><td id="k-sab">—</td></tr>
+<tr><th>JIT cold / warm (ms)</th><td id="k-jit">—</td></tr>
+<tr><th>Heap limit</th><td id="k-heap">—</td></tr>
+<tr><th>Kernel R/W primitive</th><td id="k-prim">NONE (sandbox context)</td></tr>
+</table>
+</section>
+
+<section class="card">
+<h2>Chain Stages</h2>
+<table>
+<thead><tr><th>STAGE</th><th>RESULT</th><th>DETAILS</th></tr></thead>
+<tbody id="stages">
+<tr><td colspan="3" class="muted">Not started.</td></tr>
 </tbody>
 </table>
 </section>
 
 <section class="card">
-<h2>Live Research Log</h2>
-<div id="log">Hexcore initialized.</div>
+<h2>Live Log</h2>
+<div id="log">HEXCORE 1.2 initialized.</div>
 </section>
 
-<section class="card">
-<h2>Research Observations</h2>
-
-<textarea id="observation" rows="4"
-placeholder="Record unusual behavior, repeat counts, crashes or timing differences..."></textarea>
-
-<div class="actions">
-<button id="save">SAVE OBSERVATION</button>
-</div>
-
-<div id="observations" class="muted"></div>
-</section>
-
-<section class="card">
-<h2>Kernel Research Status</h2>
-
-<table>
-<tr>
-<th>Kernel version</th>
-<td>Not exposed</td>
-</tr>
-<tr>
-<th>Kernel memory</th>
-<td>Not accessible</td>
-</tr>
-<tr>
-<th>Kernel system calls</th>
-<td>Not tested</td>
-</tr>
-<tr>
-<th>Vulnerability status</th>
-<td>Unknown</td>
-</tr>
-</table>
-
-<p class="muted">
-Browser measurements are not kernel measurements.
-An unusual result requires independent verification.
-</p>
-</section>
-
-<footer>
-HEXCORE 1.1.0 — Memory and Timing Research Suite
-</footer>
-
+<footer>HEXCORE 1.2.0 — 14.04 Chain Host. Delivery only; exploits must be supplied.</footer>
 </main>
 
 <script>
 "use strict";
-
 const $ = id => document.getElementById(id);
+const log = m => { const b=$("log"); b.textContent += "\n"+new Date().toLocaleTimeString()+" | "+m; b.scrollTop=b.scrollHeight; };
 
-const results = [];
-const errors = [];
-
-let stopped = false;
-let running = false;
-
+/* ---------- firmware parse ---------- */
 const ua = navigator.userAgent || "";
-
 const firmware =
-  (ua.match(/PlayStation 4\/([0-9.]+)/) || [])[1]
+  (ua.match(/PlayStation 4[\/\s]([0-9]+\.[0-9]+)/i) || [])[1]
+  || (ua.match(/System[\/\s]([0-9]+\.[0-9]+)/i) || [])[1]
   || "Unknown";
-
-$("platform").textContent =
-  /PlayStation 4/i.test(ua) ? "PlayStation 4" : "Unknown";
-
+$("platform").textContent = /PlayStation 4/i.test(ua) ? "PlayStation 4" : "Unknown";
 $("firmware").textContent = "Firmware " + firmware;
+$("k-fw").textContent = firmware;
 
-function log(message) {
-  const box = $("log");
-  box.textContent += "\n" + new Date().toLocaleTimeString()
-    + " | " + message;
-  box.scrollTop = box.scrollHeight;
-}
+/* ---------- chain file detection ---------- */
+/* Expected layout in repo dir (names are the contract; supply your own): */
+const CHAIN = {
+  webkit: ["./webkit.js", "./webkit-stage.js", "./exploit.js"],
+  kernel: ["./kernel.js", "./kernel-stage.js", "./afterglow-g.js"],
+  payload: ["./hen1404.bin", "./payload.bin"],
+  offsets: ["./ps4_offsets.js", "./offsets.js"]
+};
+const found = { webkit:null, kernel:null, payload:null, offsets:null };
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[c]);
-}
-
-function addResult(name, status, detail) {
-  results.push({
-    name,
-    status,
-    detail,
-    timestamp:new Date().toISOString()
-  });
-
-  const row = document.createElement("tr");
-
-  row.innerHTML =
-    "<td>" + escapeHTML(name) + "</td>" +
-    '<td class="' + status + '">' + status + "</td>" +
-    "<td>" + escapeHTML(detail) + "</td>";
-
-  $("results").appendChild(row);
-
-  $("testCount").textContent =
-    results.length + " tests completed";
-
-  $("bar").style.width =
-    Math.min(100, results.length / 20 * 100) + "%";
-}
-
-async function execute(name, callback) {
-  if (stopped) return;
-
-  log("Starting: " + name);
-
+async function fileExists(url){
   try {
-    const detail = await callback();
-
-    addResult(name, "PASS", detail);
-
-    log("Completed: " + name);
-
-  } catch(error) {
-
-    errors.push({
-      test:name,
-      message:String(error)
-    });
-
-    addResult(name, "WARN", String(error));
-
-    log("Warning: " + name + " - " + error);
-  }
+    const r = await fetch(url, {method:"GET", cache:"no-store"});
+    if (!r.ok) return false;
+    const len = r.headers.get("content-length");
+    return len === null || parseInt(len,10) > 0;
+  } catch(e){ return false; }
 }
 
-function checkStop() {
-  if (stopped) throw Error("Test sequence stopped by user.");
-}
-
-function delay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-/* MEMORY INFORMATION */
-
-function memoryInformation() {
-
-  if (performance.memory) {
-
-    const m = performance.memory;
-
-    $("memory").textContent =
-      Math.round(m.usedJSHeapSize / 1048576) + " MB";
-
-    return {
-      used:m.usedJSHeapSize,
-      total:m.totalJSHeapSize,
-      limit:m.jsHeapSizeLimit
-    };
-  }
-
-  $("memory").textContent = "Not exposed";
-
-  return null;
-}
-
-/* 1. MEMORY ALLOCATION */
-
-async function memoryAllocation() {
-
-  const sizes = [1, 2, 4, 8, 16];
-  const results = [];
-
-  for (const size of sizes) {
-
-    checkStop();
-
-    const bytes = size * 1024 * 1024;
-    const buffer = new Uint8Array(bytes);
-
-    for (let i = 0; i < bytes; i += 4093) {
-      buffer[i] = (i / 4093) % 251;
-    }
-
-    let verified = true;
-
-    for (let i = 0; i < bytes; i += 4093) {
-      if (buffer[i] !== (i / 4093) % 251) {
-        verified = false;
-        break;
-      }
-    }
-
-    if (!verified) {
-      throw Error("Integrity mismatch at " + size + " MB");
-    }
-
-    results.push(size + " MB");
-
-    log("Verified allocation: " + size + " MB");
-
-    await delay(100);
-  }
-
-  return "Verified allocations: " + results.join(", ");
-}
-
-/* 2. REPEATED ALLOCATION */
-
-async function allocationCycles() {
-
-  const measurements = [];
-
-  for (let cycle = 1; cycle <= 3; cycle++) {
-
-    checkStop();
-
-    let buffer = new Uint8Array(4 * 1024 * 1024);
-
-    buffer.fill(cycle);
-
-    const valid = buffer[0] === cycle;
-
-    if (!valid) {
-      throw Error("Cycle integrity failure");
-    }
-
-    buffer = null;
-
-    measurements.push("Cycle " + cycle + " passed");
-
-    await delay(150);
-  }
-
-  return measurements.join("; ") +
-    ". Garbage collection is browser-controlled.";
-}
-
-/* 3. ARRAYBUFFER */
-
-async function arrayBufferTest() {
-
-  const buffer = new ArrayBuffer(1024);
-  const view = new DataView(buffer);
-
-  view.setUint32(0, 0x48455843);
-
-  if (view.getUint32(0) !== 0x48455843) {
-    throw Error("DataView mismatch");
-  }
-
-  return "Binary read/write verified.";
-}
-
-/* 4. OBJECT CHURN */
-
-async function objectTest() {
-
-  let objects = [];
-
-  for (let i = 0; i < 25000; i++) {
-
-    objects.push({
-      id:i,
-      value:i * 2,
-      text:"hexcore"
-    });
-  }
-
-  const valid = objects[20000].value === 40000;
-
-  objects = null;
-
-  if (!valid) throw Error("Object integrity mismatch");
-
-  return "25,000 objects created and released.";
-}
-
-/* 5. MEMORY ESTIMATE */
-
-async function memoryEstimate() {
-
-  const before = memoryInformation();
-
-  await delay(200);
-
-  const after = memoryInformation();
-
-  if (!before || !after) {
-    throw Error("Browser does not expose heap measurements.");
-  }
-
-  return "Before: " +
-    Math.round(before.used / 1048576) +
-    " MB; after: " +
-    Math.round(after.used / 1048576) +
-    " MB. Measurements are estimates.";
-}
-
-/* 6. TIMER RESOLUTION */
-
-async function timerResolution() {
-
-  const differences = [];
-
-  for (let i = 0; i < 100; i++) {
-
-    const a = performance.now();
-    const b = performance.now();
-
-    const difference = b - a;
-
-    if (difference > 0) {
-      differences.push(difference);
+async function detectChain(){
+  for (const [slot, candidates] of Object.entries(CHAIN)){
+    found[slot] = null;
+    for (const c of candidates){
+      if (await fileExists(c)){ found[slot] = c; break; }
     }
   }
-
-  if (!differences.length) {
-    return "No measurable timer difference; inconclusive.";
-  }
-
-  const min = Math.min(...differences);
-
-  return "Smallest observed positive difference: "
-    + min.toFixed(6) + " ms.";
+  const have = Object.entries(found).filter(([,v])=>v).map(([k,v])=>k+"="+v);
+  $("chainDetail").textContent = have.length ? have.join("; ") : "No chain files found in ./";
+  $("chainStatus").textContent = have.length ? "CHAIN PRESENT" : "NO CHAIN";
+  log("Chain detect: " + (have.join(", ") || "none"));
+  return found;
 }
 
-/* 7. TIMER DRIFT */
+/* ---------- environment probe ---------- */
+function webkitProbe(){
+  const wkTag = (ua.match(/AppleWebKit\/([0-9.]+)/) || [])[1] || "not tagged";
+  $("k-wk").textContent = wkTag;
 
-async function timerDrift() {
+  let wasmOk = false;
+  try { new WebAssembly.Module(new Uint8Array([0,97,115,109,1,0,0,0])); wasmOk = true; } catch(e){}
+  $("k-wasm").textContent = wasmOk ? "supported" : "unavailable";
+  $("k-sab").textContent = (typeof SharedArrayBuffer !== "undefined") ? "exposed" : "absent";
 
-  const start = performance.now();
+  const t1s=performance.now(); let a=0; for(let i=0;i<200000;i++) a+=i*3;
+  const t1=performance.now()-t1s;
+  const t2s=performance.now(); let b=0; for(let i=0;i<200000;i++) b+=i*3;
+  const t2=performance.now()-t2s;
+  $("k-jit").textContent = t1.toFixed(2)+" / "+t2.toFixed(2)+" (delta "+(t1-t2).toFixed(2)+")";
 
-  await delay(1000);
+  $("k-heap").textContent = performance.memory
+    ? Math.round(performance.memory.jsHeapSizeLimit/1048576)+" MB"
+    : "not exposed";
 
-  const elapsed = performance.now() - start;
+  $("k-prim").textContent = "NONE (sandbox context)";
 
-  return "Requested 1000 ms; observed "
-    + elapsed.toFixed(2) + " ms.";
+  log("WebKit "+wkTag+"; WASM="+(wasmOk?"y":"n")+"; SAB="+(typeof SharedArrayBuffer!=="undefined"?"y":"n")+"; JIT delta "+(t1-t2).toFixed(2)+"ms");
+  return { wkTag, wasmOk, sab: typeof SharedArrayBuffer!=="undefined", jitDelta:+(t1-t2).toFixed(2) };
 }
 
-/* 8. INTERVAL JITTER */
+/* ---------- stage runner ---------- */
+const stages = [];
+function addStage(name, status, detail){
+  stages.push({name,status,detail,ts:new Date().toISOString()});
+  const tr=document.createElement("tr");
+  tr.innerHTML = "<td>"+name+"</td><td class='"+status+"'>"+status+"</td><td>"+detail+"</td>";
+  const tbody=$("stages");
+  if (tbody.firstElementChild && tbody.firstElementChild.children.length===1) tbody.innerHTML="";
+  tbody.appendChild(tr);
+}
 
-async function intervalJitter() {
-
-  const samples = [];
-
-  await new Promise(resolve => {
-
-    let last = performance.now();
-    let count = 0;
-
-    const timer = setInterval(() => {
-
-      const now = performance.now();
-
-      samples.push(now - last);
-
-      last = now;
-      count++;
-
-      if (count >= 15) {
-        clearInterval(timer);
-        resolve();
-      }
-
-    }, 50);
-
+function loadScript(url){
+  return new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src=url; s.onload=()=>resolve(true);
+    s.onerror=()=>reject(Error("load failed: "+url));
+    document.head.appendChild(s);
   });
-
-  const average =
-    samples.reduce((a,b) => a+b,0) / samples.length;
-
-  const min = Math.min(...samples);
-  const max = Math.max(...samples);
-
-  return "Average: " + average.toFixed(2) +
-    " ms; minimum: " + min.toFixed(2) +
-    " ms; maximum: " + max.toFixed(2) + " ms.";
 }
 
-/* 9. EXECUTION BENCHMARK */
+async function runChain(){
+  await detectChain();
+  $("bar").style.width="10%";
+  $("stages").innerHTML="";
 
-async function benchmark() {
-
-  let value = 0;
-
-  const start = performance.now();
-
-  for (let i = 0; i < 1000000; i++) {
-    value += i;
-  }
-
-  const elapsed = performance.now() - start;
-
-  if (value !== 499999500000) {
-    throw Error("Arithmetic verification failed");
-  }
-
-  return "1 million operations in "
-    + elapsed.toFixed(2) + " ms.";
-}
-
-/* 10. WORKER */
-
-async function workerTest() {
-
-  if (!window.Worker || !window.Blob) {
-    throw Error("Worker API unavailable");
-  }
-
-  const blob = new Blob([
-    "onmessage=e=>postMessage(e.data*2)"
-  ], {type:"text/javascript"});
-
-  const url = URL.createObjectURL(blob);
-
-  try {
-
-    return await new Promise((resolve,reject) => {
-
-      const worker = new Worker(url);
-
-      const timer = setTimeout(() => {
-        worker.terminate();
-        reject(Error("Worker timed out"));
-      },3000);
-
-      worker.onmessage = event => {
-
-        clearTimeout(timer);
-        worker.terminate();
-
-        if (event.data !== 84) {
-          reject(Error("Unexpected worker response"));
-        } else {
-          resolve("Worker execution verified.");
-        }
-      };
-
-      worker.onerror = event => {
-        clearTimeout(timer);
-        worker.terminate();
-        reject(Error(event.message || "Worker error"));
-      };
-
-      worker.postMessage(42);
-
-    });
-
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
-
-/* 11. CRYPTO */
-
-async function cryptoTest() {
-
-  if (!crypto || !crypto.subtle) {
-    throw Error("SubtleCrypto unavailable");
-  }
-
-  const input =
-    new TextEncoder().encode("HEXCORE-11-TEST");
-
-  const digest =
-    await crypto.subtle.digest("SHA-256",input);
-
-  const hex =
-    [...new Uint8Array(digest)]
-    .map(x=>x.toString(16).padStart(2,"0"))
-    .join("");
-
-  return "SHA-256 completed. Digest length: "
-    + hex.length + " hexadecimal characters.";
-}
-
-/* 12. STORAGE */
-
-async function storageTest() {
-
-  const key = "hexcore-temp-" + Date.now();
-
-  localStorage.setItem(key,"HEXCORE");
-
-  const result = localStorage.getItem(key);
-
-  localStorage.removeItem(key);
-
-  if (result !== "HEXCORE") {
-    throw Error("Storage integrity failure");
-  }
-
-  return "Temporary storage read/write/delete verified.";
-}
-
-/* 13. CANVAS */
-
-async function canvasTest() {
-
-  const canvas = document.createElement("canvas");
-
-  const context = canvas.getContext("2d");
-
-  if (!context) {
-    throw Error("Canvas 2D unavailable");
-  }
-
-  context.fillRect(0,0,100,100);
-
-  return "Canvas rendering completed.";
-}
-
-/* MAIN TEST SEQUENCE */
-
-async function runTests() {
-
-  if (running) return;
-
-  running = true;
-  stopped = false;
-
-  results.length = 0;
-  errors.length = 0;
-
-  $("results").innerHTML = "";
-  $("status").textContent = "RUNNING";
-
-  $("run").disabled = true;
-
-  log("================================");
-  log("HEXCORE 1.1 DIAGNOSTICS STARTED");
-  log("================================");
-
-  const tests = [
-    ["Memory allocation",memoryAllocation],
-    ["Repeated allocation cycles",allocationCycles],
-    ["ArrayBuffer integrity",arrayBufferTest],
-    ["Object creation and cleanup",objectTest],
-    ["Browser heap estimate",memoryEstimate],
-    ["Timer resolution",timerResolution],
-    ["Timer drift",timerDrift],
-    ["Interval jitter",intervalJitter],
-    ["JavaScript benchmark",benchmark],
-    ["Web Worker execution",workerTest],
-    ["Cryptography",cryptoTest],
-    ["Local Storage",storageTest],
-    ["Canvas rendering",canvasTest]
-  ];
-
-  for (const [name,fn] of tests) {
-
-    if (stopped) break;
-
-    await execute(name,fn);
-
-    await delay(100);
-  }
-
-  memoryInformation();
-
-  if (stopped) {
-    $("status").textContent = "STOPPED";
+  /* WebKit stage */
+  if (!found.webkit){
+    addStage("WebKit stage","WARN","No WebKit file supplied (".concat(CHAIN.webkit.join("|"),")"));
+    $("wkStatus").textContent="ABSENT"; $("wkDetail").textContent="No webkit.js in repo.";
+    log("WebKit stage skipped: no file.");
   } else {
-    $("status").textContent = "COMPLETE";
+    try {
+      await loadScript(found.webkit);
+      const probe = window.__webkitStage ? window.__webkitStage() : "loaded (no __webkitStage export)";
+      addStage("WebKit stage","PASS","Loaded "+found.webkit+"; "+probe);
+      $("wkStatus").textContent="LOADED"; $("wkDetail").textContent=found.webkit;
+      log("WebKit stage loaded: "+found.webkit);
+    } catch(e){
+      addStage("WebKit stage","FAIL",String(e));
+      $("wkStatus").textContent="FAIL"; $("wkDetail").textContent=String(e);
+      log("WebKit stage failed: "+e);
+    }
+  }
+  $("bar").style.width="45%";
+
+  /* Kernel stage */
+  if (!found.kernel){
+    addStage("Kernel stage","WARN","No kernel file supplied (".concat(CHAIN.kernel.join("|"),")"));
+    $("knStatus").textContent="ABSENT"; $("knDetail").textContent="No kernel.js in repo.";
+    log("Kernel stage skipped: no file.");
+  } else {
+    try {
+      if (found.offsets) await loadScript(found.offsets);
+      await loadScript(found.kernel);
+      const res = window.__kernelStage ? window.__kernelStage(found.payload) : "loaded (no __kernelStage export)";
+      addStage("Kernel stage","PASS","Loaded "+found.kernel+"; "+(typeof res==="string"?res:"stage ran"));
+      $("knStatus").textContent="LOADED"; $("knDetail").textContent=found.kernel;
+      log("Kernel stage loaded: "+found.kernel);
+    } catch(e){
+      addStage("Kernel stage","FAIL",String(e));
+      $("knStatus").textContent="FAIL"; $("knDetail").textContent=String(e);
+      log("Kernel stage failed: "+e);
+    }
+  }
+  $("bar").style.width="80%";
+
+  /* Payload */
+  if (found.payload){
+    addStage("Payload","INFO",found.payload+" present (stager handled by kernel stage)");
+  } else {
+    addStage("Payload","WARN","No hen1404.bin / payload.bin supplied");
   }
 
-  $("run").disabled = false;
-  running = false;
+  /* Primitive status: read what the kernel stage reports */
+  const prim = window.__kernelPrimitiveStatus || "NONE";
+  $("k-prim").textContent = prim;
+  addStage("Kernel R/W primitive", prim==="NONE"?"WARN":"PASS", String(prim));
 
-  log("DIAGNOSTICS FINISHED");
+  $("bar").style.width="100%";
+  $("chainStatus").textContent = (found.webkit||found.kernel) ? "RAN" : "NO CHAIN";
+  log("Chain run complete.");
 }
 
-$("run").addEventListener("click",runTests);
-
-$("stop").addEventListener("click",() => {
-  stopped = true;
-  log("Stop requested. Current test will finish before stopping.");
-});
-
-$("export").addEventListener("click",() => {
-
+/* ---------- export ---------- */
+function exportReport(){
   const report = {
-    product:"HEXCORE 1.1",
-    date:new Date().toISOString(),
-    userAgent:ua,
-    firmware:firmware,
-    scope:"Browser-only diagnostics",
-    results:results,
-    errors:errors
+    product:"HEXCORE 1.2", date:new Date().toISOString(),
+    userAgent:ua, firmware,
+    chainFiles:found, stages,
+    probe:{ wkTag:$("k-wk").textContent, wasm:$("k-wasm").textContent,
+            sab:$("k-sab").textContent, jit:$("k-jit").textContent,
+            heap:$("k-heap").textContent, primitive:$("k-prim").textContent }
   };
-
-  const blob = new Blob(
-    [JSON.stringify(report,null,2)],
-    {type:"application/json"}
-  );
-
-  const link = document.createElement("a");
-
-  link.href = URL.createObjectURL(blob);
-  link.download = "hexcore-1.1-report.json";
-
-  link.click();
-
-  setTimeout(() => URL.revokeObjectURL(link.href),1000);
-});
-
-/* OBSERVATION LOG */
-
-function getObservations() {
-
-  try {
-    return JSON.parse(
-      localStorage.getItem("hexcore_observations") || "[]"
-    );
-  } catch(e) {
-    return [];
-  }
+  const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="hexcore-1.2-report.json"; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
-function displayObservations() {
+/* ---------- wiring ---------- */
+$("probe").addEventListener("click", ()=>{ webkitProbe(); });
+$("detect").addEventListener("click", ()=>{ detectChain(); });
+$("run").addEventListener("click", ()=>{ runChain(); });
+$("export").addEventListener("click", exportReport);
 
-  const list = getObservations();
-
-  $("observations").textContent =
-    list.map((x,i)=>
-      (i+1)+". "+x.date+" — "+x.text
-    ).join("\n\n") || "No saved observations.";
-}
-
-$("save").addEventListener("click",() => {
-
-  const text = $("observation").value.trim();
-
-  if (!text) return;
-
-  const list = getObservations();
-
-  list.push({
-    date:new Date().toLocaleString(),
-    text:text
-  });
-
-  localStorage.setItem(
-    "hexcore_observations",
-    JSON.stringify(list)
-  );
-
-  $("observation").value = "";
-
-  displayObservations();
-
-  log("Research observation saved.");
-});
-
-displayObservations();
-
-memoryInformation();
-
-log("HEXCORE 1.1 READY");
-
+webkitProbe();
+detectChain();
+log("HEXCORE 1.2 READY — supply webkit.js / kernel.js / hen1404.bin to run a chain.");
 </script>
-
 </body>
 </html>

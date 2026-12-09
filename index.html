@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>HEXCORE 14.04 — Dynamic Kernel Scanner</title>
 <style>
+/* ... (your CSS is fine, keep it the same) ... */
 :root{color-scheme:dark;--bg:#090a12;--panel:#131525;--border:#292d46;--purple:#a78bfa;--green:#65e6ad;--yellow:#f5ca72;--red:#ff718b;--text:#edf0ff;--muted:#969fba}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#24163d,var(--bg) 55%);color:var(--text);font-family:Arial,sans-serif}
@@ -45,7 +46,7 @@ footer{color:var(--muted);font-size:12px;margin-top:30px}
 <p class="subtitle">PS4 Slim · Firmware 14.04 · WebKit Primitive + Kernel Structure Discovery</p>
 
 <div class="notice">
-Runs a WebKit memory corruption probe (Canvas Reentrancy) to attempt a primitive. If successful, it scans kernel memory to find the 14.04 kernel base and sysctl structures dynamically. Bypasses hardcoded offsets.
+Imports core.js and mem.js from the repository. This executes the real WebKit exploit to build the read/write primitive, then scans kernel memory for 14.04 offsets.
 </div>
 
 <div class="actions">
@@ -81,7 +82,10 @@ Runs a WebKit memory corruption probe (Canvas Reentrancy) to attempt a primitive
 <footer>HEXCORE 14.04 — Dynamic Kernel Scanner.</footer>
 </main>
 
-<script>
+<script type="module">
+import { establishPrimitive } from './core.js';
+import { installWindowP } from './mem.js';
+
 const $ = id => document.getElementById(id);
 const log = m => { const b=$("log"); b.textContent += "\n"+new Date().toLocaleTimeString()+" | "+m; b.scrollTop=b.scrollHeight; };
 let count = 0;
@@ -103,54 +107,15 @@ const firmware = fwMatch ? fwMatch[1] : "Unknown";
 $("s-fw").textContent = firmware;
 $("s-platform").textContent = /PlayStation 4/i.test(ua) ? "PS4" : "Unknown";
 
-let read32 = null, read64 = null, write64 = null;
-
-// WebKit Exploit: Canvas Reentrancy
-function extractPrimitive() {
-  log("[wk] Probing WebKit Canvas Reentrancy...");
-  try {
-    const c = document.createElement("canvas");
-    c.width = 8; c.height = 8;
-    let inner = null;
-    const attrs = {};
-    Object.defineProperty(attrs, "alpha", {
-      get: function() {
-        try { inner = c.getContext("2d"); } catch (e) {}
-        return true;
-      },
-      configurable: true
-    });
-    
-    const outer = c.getContext("2d", attrs);
-    
-    if (outer !== inner) {
-      log("[wk] Reentrancy triggered! Outer and inner contexts differ.");
-      rec("WebKit Primitive", "WARN", "Reentrancy bug hit, but no memory primitive built.");
-      
-      // If globals exist, use them
-      read32 = window.read32 || window.arb_read32;
-      read64 = window.read64 || window.arb_read64;
-      write64 = window.write64 || window.arb_write64;
-
-      if (read64 && write64) {
-        log("[wk] Global primitives found.");
-        return true;
-      } else {
-        log("[wk] ERROR: Reentrancy bug triggered, but no memory primitive functions found.");
-        return false;
-      }
-    } else {
-      log("[wk] Canvas reentrancy not vulnerable.");
-      return false;
-    }
-  } catch(e) {
-    log("[wk] Probe threw: " + e.message);
+async function scanKernel() {
+  const p = globalThis.p;
+  if (!p || !p.read4 || !p.read8) {
+    rec("Kernel Scanner", "FAIL", "Memory primitive (window.p) not found.");
     return false;
   }
-}
 
-async function scanKernel() {
-  log("[k] Starting dynamic kernel scan...");
+  const read32 = (addr) => p.read4(addr);
+  const read64 = (addr) => p.read8(addr);
   
   let kbase = 0;
   const candidates = [0xffffffff80000000, 0xffffffff81000000, 0xffffffff82000000];
@@ -162,7 +127,7 @@ async function scanKernel() {
   }
   
   if (!kbase) {
-    log("[k] Standard bases failed. Scanning...");
+    log("Standard bases failed. Scanning...");
     for (let offset = 0; offset < 0x10000000; offset += 0x1000) {
       try {
         let addr = 0xffffffff80000000 + offset;
@@ -172,13 +137,13 @@ async function scanKernel() {
   }
 
   if (!kbase) {
-    rec("Kernel Base", "FAIL", "Could not find kernel base.");
+    rec("Kernel Base", "FAIL", "Could not find ELF header.");
     return false;
   }
   rec("Kernel Base", "PASS", "0x" + kbase.toString(16));
   $("s-kbase").textContent = "0x" + kbase.toString(16);
 
-  log("[k] Scanning for 'kern.maxfiles'...");
+  log("Scanning for 'kern.maxfiles'...");
   let strAddr = 0;
   for (let offset = 0; offset < 0x2000000; offset += 8) {
     let addr = kbase + offset;
@@ -196,7 +161,7 @@ async function scanKernel() {
   }
   rec("Sysctl String", "PASS", "0x" + strAddr.toString(16));
 
-  log("[k] Searching for sysctl_oid structure...");
+  log("Searching for sysctl_oid structure...");
   let sysctlOid = 0;
   for (let offset = 0; offset < 0x2000000; offset += 8) {
     let addr = kbase + offset;
@@ -228,16 +193,37 @@ async function run() {
     log("WARNING: This tool is designed for 14.04. Detected: " + firmware);
   }
 
-  rec("WebKit Primitive", "INFO", "Starting probe...");
-  if (!extractPrimitive()) {
-    rec("WebKit Primitive", "FAIL", "Primitive extraction failed.");
-    $("s-wk").textContent = "FAILED";
+  rec("WebKit Primitive", "INFO", "Starting core.js...");
+  try {
+    const carrier = await establishPrimitive({
+      maxAttempts: 15,
+      onEvent: (tag, detail) => {
+        log(`[core] ${tag} ${detail}`);
+      }
+    });
+
+    if (!carrier) {
+      rec("WebKit Primitive", "FAIL", "establishPrimitive returned null.");
+      return;
+    }
+
+    installWindowP(carrier);
+    
+    if (!globalThis.p) {
+      rec("WebKit Primitive", "FAIL", "window.p not set by mem.js.");
+      return;
+    }
+    
+    rec("WebKit Primitive", "PASS", "Read/Write active.");
+    $("s-wk").textContent = "LIVE";
+    log("[core] Read/Write primitive is live.");
+    
+  } catch (e) {
+    rec("WebKit Primitive", "FAIL", "Exception: " + e.message);
+    log("[core] Exploit threw: " + e.message);
     $("run").disabled = false;
     return;
   }
-
-  $("s-wk").textContent = "LIVE";
-  rec("WebKit Primitive", "PASS", "Read/Write active.");
 
   rec("Kernel Scan", "INFO", "Starting dynamic scan...");
   try {

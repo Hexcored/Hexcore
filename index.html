@@ -1,147 +1,77 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>HEXCORE 4.1 — Memory Leak Hunter</title>
-<style>
-body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
-h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
-.card{background:#131525;border:1px solid #292d46;padding:15px;margin:15px 0;border-radius:8px}
-button{background:#30204e;color:white;border:1px solid #694a9b;padding:10px 15px;cursor:pointer;font-weight:bold;margin-bottom:15px}
-.PASS{color:#65e6ad}.WARN{color:#f5ca72}.INFO{color:#a78bfa}.FAIL{color:#ff718b}
-table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:8px;border-bottom:1px solid #292d46}
-th{color:#969fba}
-#log{height:200px;overflow-y:auto;background:#000;padding:10px;font-size:12px;border:1px solid #292d46}
-</style>
-</head>
-<body>
-<h1>HEXCORE 4.1 — Memory Leak Hunter</h1>
-<p>Attempts to leak pointers via uninitialized ArrayBuffer reads and Atomics timing.</p>
+#!/usr/bin/env python3
+# pup_analyzer.py — Parse and hash PS4 PUP partitions
+import hashlib
+import struct
+import os
+import sys
 
-<button id="run">EXECUTE LEAK SEARCH</button>
+def analyze_pup(filepath):
+    if not os.path.exists(filepath):
+        print(f"Error: {filepath} not found.")
+        return
 
-<div class="card">
-<h3>Probe Results</h3>
-<table>
-<thead><tr><th>Step</th><th>Status</th><th>Data</th></tr></thead>
-<tbody id="results"><tr><td colspan="3" class="muted">Waiting...</td></tr></tbody>
-</table>
-</div>
+    print(f"Analyzing: {filepath}")
+    with open(filepath, "rb") as f:
+        # PS4 PUP header magic is usually 0xCAFEBABE or similar at start
+        header = f.read(0x20)
+        if len(header) < 0x20:
+            print("File too small.")
+            return
+            
+        magic = struct.unpack("<I", header[0:4])[0]
+        print(f"Header Magic: 0x{magic:08X}")
+        
+        # Typically PUP has a list of entries (offset, size, flags)
+        # We will just hash the whole file in 1MB chunks to map it
+        f.seek(0)
+        chunk_size = 1024 * 1024
+        total_hashed = 0
+        hashes = []
 
-<div class="card">
-<h3>Live Log</h3>
-<div id="log">Ready.</div>
-</div>
+        print("Hashing blocks (1MB chunks)...")
+        while True:
+            chunk = f.read(chunk_size)
+            if not chunk:
+                break
+            
+            h = hashlib.sha256(chunk).hexdigest()
+            hashes.append(h)
+            total_hashed += len(chunk)
+            
+            if len(hashes) % 10 == 0:
+                print(f"Processed {total_hashed / (1024*1024):.0f} MB...")
 
-<script>
-"use strict";
-const $ = id => document.getElementById(id);
-const log = m => { const b=$("log"); b.textContent += "\n"+new Date().toLocaleTimeString()+" | "+m; b.scrollTop=b.scrollHeight; };
+        print(f"\nTotal Size: {total_hashed / (1024*1024):.2f} MB")
+        print(f"Total Blocks: {len(hashes)}")
+        
+        # Write the map to a file
+        with open("pup_hash_map.txt", "w") as out:
+            for i, h in enumerate(hashes):
+                out.write(f"Block {i:04d}: {h}\n")
+                
+        print("Hash map written to pup_hash_map.txt")
 
-function rec(name, status, val) {
-  const tr = document.createElement("tr");
-  tr.innerHTML = `<td>${name}</td><td class="${status}">${status}</td><td>${String(val).slice(0,100)}</td>`;
-  const tbody = $("results");
-  if(tbody.firstElementChild && tbody.firstElementChild.children.length===1) tbody.innerHTML = "";
-  tbody.appendChild(tr);
-}
+        # Look for ELF magic (7F 45 4C 46) inside the encrypted data
+        # (Spoiler: It won't be there if it's encrypted)
+        print("\nScanning for unencrypted ELF headers...")
+        f.seek(0)
+        found_elf = False
+        offset = 0
+        while True:
+            chunk = f.read(chunk_size)
+            if not chunk:
+                break
+            idx = chunk.find(b'\x7FELF')
+            if idx != -1:
+                print(f"Found possible ELF at offset 0x{offset + idx:08X}!")
+                found_elf = True
+            offset += len(chunk)
+            
+        if not found_elf:
+            print("No unencrypted ELF headers found. The image is securely encrypted.")
 
-async function runLeakSearch() {
-  $("results").innerHTML = "";
-  log("Starting memory leak search...");
-
-  // 1. Uninitialized ArrayBuffer Read
-  try {
-    // Try to allocate a buffer and read it without zeroing
-    const ab = new ArrayBuffer(1024);
-    const view = new Uint32Array(ab);
-    
-    // Sometimes engines leave uninitialized memory if allocation is fast
-    let leak = [];
-    for(let i=0; i<view.length; i++) {
-       if (view[i] !== 0) leak.push(view[i]);
-    }
-    
-    if (leak.length > 0) {
-       rec("1. Uninitialized Read", "FAIL", `Leaked ${leak.length} values: ${leak.slice(0,5).join(", ")}`);
-       return;
-    } else {
-       rec("1. Uninitialized Read", "PASS", "Buffer zeroed by OS/Engine.");
-    }
-  } catch(e) {
-    rec("1. Uninitialized Read", "WARN", String(e));
-  }
-
-  // 2. Out-of-Bounds Float/Int Confusion (If JIT existed, it doesn't, but we try)
-  try {
-    // Create an object, try to use Array prototype methods to leak memory
-    let arr = [1.1, 2.2, 3.3];
-    let obj = {a: 1, b: 2};
-    
-    // If we can manipulate the length, we can read past the array
-    arr.length = 100000; 
-    let oob = arr[50000];
-    
-    if (oob !== undefined) {
-      rec("2. OOB Read", "FAIL", `Read past array: ${oob}`);
-    } else {
-      rec("2. OOB Read", "PASS", "OOB read returns undefined.");
-    }
-  } catch(e) {
-    rec("2. OOB Read", "WARN", String(e));
-  }
-
-  // 3. Atomics Timing Side-Channel (Meltdown/Spectre style)
-  try {
-    if (typeof Atomics === "undefined") throw Error("Atomics not available");
-    
-    // Create a shared buffer if possible. If not, try a normal one.
-    // Earlier probe said SharedArrayBuffer was false, but Atomics was true.
-    // We'll try to use Atomics.wait on a regular ArrayBuffer (will likely throw).
-    
-    let sab;
-    try {
-      sab = new SharedArrayBuffer(1024);
-    } catch(e) {
-      // Fallback to regular buffer if SAB is blocked
-      sab = new ArrayBuffer(1024);
-    }
-    
-    const view = new Int32Array(sab);
-    
-    // Try to use Atomics to cause a timing side channel
-    const start = performance.now();
-    try {
-      Atomics.wait(view, 0, 0, 10);
-    } catch(e) {
-      // Atomics.wait might throw on main thread
-    }
-    const end = performance.now();
-    
-    rec("3. Atomics Timing", "PASS", `Atomics.wait blocked or completed in ${(end-start).toFixed(2)}ms`);
-  } catch(e) {
-    rec("3. Atomics Timing", "WARN", String(e));
-  }
-
-  // 4. Uninitialized Object properties
-  try {
-    // Sometimes a new object has garbage in its properties if not fully initialized
-    let obj = {};
-    let keys = Object.keys(obj);
-    if (keys.length > 0) {
-       rec("4. Uninitialized Props", "FAIL", `Object leaked keys: ${keys.join(", ")}`);
-    } else {
-       rec("4. Uninitialized Props", "PASS", "Object cleanly initialized.");
-    }
-  } catch(e) {
-    rec("4. Uninitialized Props", "WARN", String(e));
-  }
-  
-  log("Leak search complete.");
-}
-
-$("run").addEventListener("click", runLeakSearch);
-</script>
-</body>
-</html>
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Usage: python3 pup_analyzer.py <path_to_PS4UPDATE_14.04.PUP>")
+    else:
+        analyze_pup(sys.argv[1])

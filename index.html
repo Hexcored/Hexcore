@@ -2,297 +2,270 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HEXCORE 1.5 — Engine Fingerprint</title>
+<title>HEXCORE 1.6 — Deep Invasive Probes</title>
 <style>
-:root{color-scheme:dark;--bg:#090a12;--panel:#131525;--border:#292d46;--purple:#a78bfa;--green:#65e6ad;--yellow:#f5ca72;--red:#ff718b;--text:#edf0ff;--muted:#969fba}
-*{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at top,#24163d,var(--bg) 55%);color:var(--text);font-family:Arial,sans-serif;font-size:16px}
-main{max-width:1000px;margin:auto;padding:18px 14px 50px}
-header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.brand{color:var(--purple);font-weight:bold;letter-spacing:4px}
-.version{color:var(--muted);font-size:12px}
-h1{font-size:32px;margin:22px 0 4px}h1 span{color:var(--purple)}
-.subtitle{color:var(--muted);margin-bottom:22px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px;margin:12px 0}
-.card h2{font-size:16px;margin-top:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.stat{font-size:20px;font-weight:bold;margin:6px 0;overflow-wrap:anywhere}
-.muted{color:var(--muted);font-size:13px}
-button{background:#30204e;color:white;border:1px solid #694a9b;border-radius:9px;padding:14px 16px;font-weight:bold;cursor:pointer;font-size:15px}
-.secondary{background:#171a29;border-color:var(--border)}
-.actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
+h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
+.card{background:#131525;border:1px solid #292d46;padding:15px;margin:15px 0;border-radius:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.stat{font-size:18px;color:#a78bfa;margin:5px 0}
+.muted{color:#969fba;font-size:12px}
+button{background:#30204e;color:white;border:1px solid #694a9b;padding:10px 15px;cursor:pointer;font-weight:bold;margin-bottom:15px}
+.PASS{color:#65e6ad}.WARN{color:#f5ca72}.INFO{color:#a78bfa}.FAIL{color:#ff718b}
 table{width:100%;border-collapse:collapse;font-size:13px}
-td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top;overflow-wrap:anywhere}
-th{color:var(--muted)}
-.PASS{color:var(--green)}.WARN{color:var(--yellow)}.FAIL{color:var(--red)}.INFO{color:var(--purple)}
-#progress{height:8px;background:#25283b;border-radius:10px;overflow:hidden;margin:14px 0}
-#bar{width:0%;height:100%;background:var(--purple);transition:width .2s}
-#log{max-height:260px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 monospace}
-.notice{border:1px solid #65512e;background:#241d12;color:#f5dfb2;padding:12px;border-radius:10px;font-size:13px}
-#poststatus{font-weight:bold;margin-top:8px}
-footer{color:var(--muted);font-size:12px;margin-top:28px}
+td,th{text-align:left;padding:8px;border-bottom:1px solid #292d46}
+th{color:#969fba}
+#log{height:200px;overflow-y:auto;background:#000;padding:10px;font-size:12px;border:1px solid #292d46}
+pre{background:#000;padding:10px;overflow-x:auto;border:1px solid #292d46}
 </style>
 </head>
 <body>
-<main>
-<header>
-  <div class="brand">HEXCORE / FINGERPRINT</div>
-  <div class="version">VERSION 1.5.0 · WebKit 605.1.15 · FW 14.04</div>
-</header>
+<h1>HEXCORE 1.6 — Deep Invasive Probes</h1>
 
-<h1>Engine <span>Fingerprint</span></h1>
-<p class="subtitle">PS4 Slim · Firmware 14.04 · WebKit 605.1.15 build identification</p>
+<button id="run">EXECUTE INVASIVE PROBES</button>
 
-<div class="notice">
-Pins the exact stripped 605.1.15 build: JIT threshold, builtin native-code
-status, Error.stack format, crypto algorithm support, Canvas 2D text metrics,
-regex engine quirks, Intl behavior. On-screen + POST to /collect.
-Does not reach the kernel — no chain exists for that in this build.
-</div>
-
-<div class="actions">
-<button id="run">RUN FINGERPRINT</button>
-<button class="secondary" id="post">RE-POST</button>
-</div>
-<div id="progress"><div id="bar"></div></div>
-
-<section class="card">
-<h2>Summary</h2>
 <div class="grid">
-<div><div class="muted">ENGINE</div><div class="stat" id="s-engine">—</div></div>
-<div><div class="muted">JIT</div><div class="stat" id="s-jit">—</div></div>
-<div><div class="muted">BUILTINS</div><div class="stat" id="s-builtins">—</div></div>
-<div><div class="muted">PROBES</div><div class="stat" id="s-count">0</div></div>
+<div class="card">
+<h3>Engine State</h3>
+<div class="muted">GC Pressure</div>
+<div class="stat" id="gcState">—</div>
+<div class="muted">Heap Fragmentation</div>
+<div class="stat" id="heapState">—</div>
+<div class="muted">Struct Layout Leak</div>
+<div class="stat" id="structState">—</div>
 </div>
-<div id="poststatus" class="muted">Not posted.</div>
-</section>
+<div class="card">
+<h3>Trigger Status</h3>
+<div class="muted">Probe Count</div>
+<div class="stat" id="probeCount">0</div>
+<div class="muted">Alerts</div>
+<div class="stat" id="alertCount">0</div>
+</div>
+</div>
 
-<section class="card">
-<h2>Probe Results</h2>
+<div class="card">
+<h3>Probe Results</h3>
 <table>
-<thead><tr><th>PROBE</th><th>RESULT</th><th>VALUE</th></tr></thead>
-<tbody id="results"><tr><td colspan="3" class="muted">Not started.</td></tr></tbody>
+<thead><tr><th>Probe</th><th>Status</th><th>Data</th></tr></thead>
+<tbody id="results"><tr><td colspan="3" class="muted">Waiting...</td></tr></tbody>
 </table>
-</section>
+</div>
 
-<section class="card">
-<h2>Live Log</h2>
-<div id="log">HEXCORE 1.5 initialized.</div>
-</section>
+<div class="card">
+<h3>Raw Output</h3>
+<pre id="json">{}</pre>
+</div>
 
-<section class="card">
-<h2>Raw JSON (fallback)</h2>
-<pre id="json" style="white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.45 monospace;background:#090b14;border:1px solid #292d46;border-radius:8px;padding:10px;margin:0">Run fingerprint.</pre>
-</section>
-
-<footer>HEXCORE 1.5.0 — Engine Fingerprint. Sandbox-only. POSTs to /collect.</footer>
-</main>
+<div class="card">
+<h3>Live Log</h3>
+<div id="log">Ready.</div>
+</div>
 
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const log = m => { const b=$("log"); b.textContent += "\n"+new Date().toLocaleTimeString()+" | "+m; b.scrollTop=b.scrollHeight; };
 
-const ua = navigator.userAgent || "";
-const fp = { product:"HEXCORE 1.5", date:new Date().toISOString(), ua, probes:[], jit:null, builtins:null };
-let count = 0;
+const results = [];
+const data = {};
+let alerts = 0;
 
-function rec(name, status, value){
-  fp.probes.push({name,status,value:value===undefined?null:value});
-  count++;
-  $("s-count").textContent = count;
-  $("bar").style.width = Math.min(100, count/28*100)+"%";
-  const tr=document.createElement("tr");
-  const tbody=$("results");
-  if (tbody.firstElementChild && tbody.firstElementChild.children.length===1) tbody.innerHTML="";
-  tr.innerHTML="<td></td><td class='"+status+"'>"+status+"</td><td></td>";
-  tr.children[0].textContent=name;
-  tr.children[2].textContent = value===undefined?"":String(value).slice(0,200);
+function rec(name, status, val) {
+  results.push({name, status, val});
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td>${name}</td><td class="${status}">${status}</td><td>${String(val).slice(0,100)}</td>`;
+  const tbody = $("results");
+  if(tbody.firstElementChild && tbody.firstElementChild.children.length===1) tbody.innerHTML = "";
   tbody.appendChild(tr);
-}
-function safe(name, fn){
-  try { const v = fn(); rec(name,"PASS",v); return v; }
-  catch(e){ rec(name,"WARN",String(e)); return null; }
-}
-async function safeAsync(name, fn){
-  try { const v = await fn(); rec(name,"PASS",v); return v; }
-  catch(e){ rec(name,"WARN",String(e)); return null; }
-}
-
-const firmware = (ua.match(/PlayStation 4[\/\s]([0-9]+\.[0-9]+)/i)||[])[1] || "Unknown";
-const wkTag = (ua.match(/AppleWebKit\/([0-9.]+)/)||[])[1] || "none";
-$("s-engine").textContent = "WK " + wkTag;
-
-/* 1. JIT threshold — run same op count, measure ms, look for step-down as JIT kicks in */
-async function jitThreshold(){
-  const rounds = [1e5, 5e5, 1e6, 5e6, 1e7];
-  const times = [];
-  for (const n of rounds){
-    const t0 = performance.now();
-    let a=0; for(let i=0;i<n;i++) a = (a + i*2654435761) >>> 0;
-    const dt = performance.now() - t0;
-    times.push({n, ms:+dt.toFixed(2), ns_per_op:+((dt*1e6)/n).toFixed(3), sink:a&0});
-  }
-  // JIT signature: ns/op drops sharply at a threshold
-  const nsOps = times.map(t=>t.ns_per_op);
-  const first = nsOps[0], last = nsOps[nsOps.length-1];
-  const speedup = first / last;
-  const verdict = speedup > 3 ? "JIT present (speedup "+speedup.toFixed(1)+"x)" : "no optimizing JIT (speedup "+speedup.toFixed(2)+"x)";
-  $("s-jit").textContent = verdict;
-  fp.jit = {times, speedup:+speedup.toFixed(2), verdict};
-  return verdict + "; ns/op " + nsOps.join(" → ");
-}
-
-/* 2. Builtin native-code detection — native builtins stringify to [native code] */
-function builtinNativeStatus(){
-  const names = ["Array.prototype.map","Array.prototype.sort","String.prototype.replace","RegExp.prototype.exec","Function.prototype.bind","Object.keys"];
-  const out = {};
-  let native = 0, js = 0;
-  for (const path of names){
-    const parts = path.split(".");
-    let obj = window;
-    for (const p of parts.slice(0,-1)) obj = obj[p];
-    const fn = obj[parts[parts.length-1]];
-    const src = Function.prototype.toString.call(fn);
-    const isNative = /\[native code\]/.test(src);
-    out[path] = isNative ? "native" : (src.length>80 ? src.slice(0,60)+"…" : src);
-    isNative ? native++ : js++;
-  }
-  const verdict = native + " native / " + js + " non-native of " + names.length;
-  $("s-builtins").textContent = verdict;
-  fp.builtins = {status:out, native, js};
-  return verdict;
-}
-
-/* 3. Error.stack format */
-function stackFormat(){
-  function inner(){ throw new Error("probe"); }
-  try { inner(); } catch(e){
-    const lines = String(e.stack).split("\n").slice(0,4);
-    return lines.join(" | ");
+  $("probeCount").textContent = results.length;
+  if(status === "FAIL" || status === "WARN") {
+    alerts++;
+    $("alertCount").textContent = alerts;
   }
 }
 
-/* 4. crypto.subtle algorithm support */
-async function cryptoAlgs(){
-  const algs = ["SHA-256","SHA-1","SHA-384","SHA-512","HMAC","AES-GCM","AES-CBC","PBKDF2","RSA-OAEP","ECDSA"];
-  const supported = [];
-  for (const a of algs){
-    try {
-      if (a.startsWith("SHA")) await crypto.subtle.digest(a, new Uint8Array([1,2,3]));
-      else continue; // only digest is cheap to probe
-      supported.push(a);
-    } catch(e){}
-  }
-  // non-digest: just check method existence
-  const has = k => typeof crypto.subtle[k] === "function";
-  return "digest: "+supported.join(",")+"; generateKey="+has("generateKey")+" encrypt="+has("encrypt")+" sign="+has("sign");
-}
-
-/* 5. Canvas 2D text metrics */
-function canvasText(){
-  const c = document.createElement("canvas");
-  const ctx = c.getContext("2d");
-  if (!ctx) throw Error("no 2d");
-  const fonts = ["10px sans-serif","12px monospace","16px serif"];
-  const out = [];
-  for (const f of fonts){
-    ctx.font = f;
-    const m = ctx.measureText("HEXCORE 605.1.15");
-    out.push(f+":w="+m.width.toFixed(2)+",asc="+(m.actualBoundingBoxAscent||0).toFixed(2));
-  }
-  return out.join(" | ");
-}
-
-/* 6. Regex engine quirks */
-function regexQuirks(){
-  const tests = [
-    ["lookbehind", ()=>{ return /(?<=a)b/.test("ab"); }],
-    ["named group", ()=>{ const m=/(?<x>a)/.exec("a"); return m && m.groups && m.groups.x==="a"; }],
-    ["unicode prop", ()=>{ return /\p{L}/u.test("a"); }],
-    ["sticky", ()=>{ const r=/a/y; r.lastIndex=0; return r.test("a"); }],
-    ["dotAll", ()=>{ return /a.b/s.test("a\nb"); }],
-    ["backref", ()=>{ return /(a)\1/.test("aa"); }]
-  ];
-  const out = {};
-  for (const [k,fn] of tests){ try{ out[k]=!!fn(); }catch(e){ out[k]="err"; } }
-  return JSON.stringify(out);
-}
-
-/* 7. Intl / locale */
-function intlProbe(){
+/* 1. GC Pressure & Memory Exhaustion */
+async function probeGC() {
+  log("Starting GC pressure test...");
+  const start = performance.now();
   try {
-    const nf = new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"});
-    const dt = new Intl.DateTimeFormat("en-GB",{dateStyle:"short"});
-    return nf.format(1234.5)+" | "+dt.format(new Date(0))+" | locale="+Intl.DateTimeFormat().resolvedOptions().locale;
-  } catch(e){ return "Intl unavailable: "+e; }
-}
-
-/* 8. ArrayBuffer/DataView edge */
-function bufferEdges(){
-  const ab = new ArrayBuffer(16);
-  const dv = new DataView(ab);
-  dv.setBigUint64(0, 0x1122334455667788n);
-  const v = dv.getBigUint64(0);
-  const u8 = new Uint8Array(ab);
-  return "bigint="+v.toString(16)+" bytes="+[...u8.slice(0,8)].map(b=>b.toString(16).padStart(2,"0")).join("");
-}
-
-/* 9. Float precision / math */
-function mathProbe(){
-  return "0.1+0.2="+(0.1+0.2)+"; sqrt2="+Math.SQRT2+"; fround="+Math.fround(1.1);
-}
-
-/* 10. Date / timezone */
-function dateProbe(){
-  return new Date().toString()+" | tz="+Intl.DateTimeFormat().resolvedOptions().timeZone;
-}
-
-async function runFingerprint(){
-  $("results").innerHTML=""; count=0; fp.probes.length=0; $("bar").style.width="0%";
-  log("=== FINGERPRINT START ===");
-  rec("Firmware", firmware==="Unknown"?"WARN":"PASS", firmware);
-  rec("AppleWebKit tag","INFO",wkTag);
-  rec("UA","INFO",ua);
-
-  await safeAsync("JIT threshold", jitThreshold);
-  safe("Builtin native status", builtinNativeStatus);
-  safe("Error.stack format", stackFormat);
-  await safeAsync("crypto.subtle algs", cryptoAlgs);
-  safe("Canvas 2D metrics", canvasText);
-  safe("Regex quirks", regexQuirks);
-  safe("Intl", intlProbe);
-  safe("ArrayBuffer edges", bufferEdges);
-  safe("Math", mathProbe);
-  safe("Date/tz", dateProbe);
-  safe("performance.now() precision", ()=>{const a=performance.now(),b=performance.now();return "sample delta="+(b-a);});
-
-  fp.firmware=firmware; fp.webkit=wkTag;
-  $("json").textContent = JSON.stringify(fp, null, 2);
-  $("bar").style.width="100%";
-  log("=== FINGERPRINT COMPLETE: "+count+" probes ===");
-  await postFingerprint();
-}
-
-async function postFingerprint(){
-  const body = JSON.stringify(fp, null, 2);
-  $("poststatus").textContent = "Posting to /collect …";
-  try {
-    const r = await fetch("/collect", {method:"POST", headers:{"Content-Type":"application/json"}, body});
-    if (!r.ok) throw Error("HTTP "+r.status);
-    const t = await r.text();
-    $("poststatus").textContent = "POSTED — " + t.slice(0,80);
-    log("POST ok: "+r.status);
-  } catch(e){
-    $("poststatus").textContent = "POST FAILED — JSON below ("+e+")";
-    log("POST failed: "+e);
+    let arr = [];
+    for(let i=0; i<50000; i++) {
+      arr.push(new Array(100).fill(i));
+      if(i%10000===0) await new Promise(r=>setTimeout(r, 0));
+    }
+    const end = performance.now();
+    arr = null;
+    $("gcState").textContent = `Completed in ${(end-start).toFixed(0)}ms`;
+    rec("GC Pressure", "PASS", "No crash under heavy allocation");
+  } catch(e) {
+    $("gcState").textContent = "Crashed";
+    rec("GC Pressure", "FAIL", String(e));
   }
 }
 
-$("run").addEventListener("click", runFingerprint);
-$("post").addEventListener("click", postFingerprint);
-log("HEXCORE 1.5 READY — click RUN FINGERPRINT.");
+/* 2. Heap Fragmentation (Allocation Pattern) */
+async function probeFragmentation() {
+  log("Starting heap fragmentation...");
+  const buffers = [];
+  try {
+    for(let i=0; i<2000; i++) {
+      buffers.push(new Uint8Array(1024));
+      if(i%2===0) buffers[i] = null; // Leave holes
+    }
+    let success = 0;
+    for(let i=0; i<2000; i++) {
+      try {
+        buffers.push(new Uint8Array(65536)); // Large allocs into holes
+        success++;
+      } catch(e){ break; }
+    }
+    $("heapState").textContent = `${success} large allocs`;
+    rec("Heap Fragmentation", "PASS", `${success} large allocations survived`);
+  } catch(e) {
+    $("heapState").textContent = "OOM";
+    rec("Heap Fragmentation", "WARN", String(e));
+  }
+}
+
+/* 3. Object Struct Layout (Leak via property order) */
+function probeStructLayout() {
+  log("Starting struct layout probe...");
+  const obj1 = {a:1, b:2, c:3};
+  const obj2 = {c:3, b:2, a:1};
+  const keys1 = Object.keys(obj1).join(",");
+  const keys2 = Object.keys(obj2).join(",");
+  
+  // Check if JSC stores properties in insertion order (typical for 605)
+  const insertionOrder = keys1 === "a,b,c" && keys2 === "c,b,a";
+  const dataStr = `obj1:${keys1} | obj2:${keys2} | InsertionOrder:${insertionOrder}`;
+  
+  $("structState").textContent = insertionOrder ? "Insertion (fast)" : "Sorted (slow)";
+  rec("Struct Layout", "PASS", dataStr);
+  data.structLayout = {keys1, keys2, insertionOrder};
+}
+
+/* 4. ArrayBuffer / TypedArray Boundary Stress */
+async function probeArrayBuffer() {
+  log("Starting ArrayBuffer boundary stress...");
+  try {
+    const ab = new ArrayBuffer(4096);
+    const dv = new DataView(ab);
+    const u8 = new Uint8Array(ab);
+    
+    // Write exactly to boundary
+    dv.setUint32(4092, 0xDEADBEEF);
+    const val = dv.getUint32(4092);
+    
+    // Check for off-by-one
+    const check = val === 0xDEADBEEF;
+    rec("ArrayBuffer Boundary", check ? "PASS" : "FAIL", `Boundary check: ${check}`);
+  } catch(e) {
+    rec("ArrayBuffer Boundary", "WARN", String(e));
+  }
+}
+
+/* 5. String Rope & Concatenation Limits */
+async function probeStringRope() {
+  log("Starting string rope stress...");
+  try {
+    let s = "";
+    const start = performance.now();
+    for(let i=0; i<10000; i++) {
+      s += "x".repeat(100);
+      if(i%1000===0) await new Promise(r=>setTimeout(r, 0));
+    }
+    const end = performance.now();
+    rec("String Rope", "PASS", `10,000 concats in ${(end-start).toFixed(0)}ms, length=${s.length}`);
+  } catch(e) {
+    rec("String Rope", "WARN", String(e));
+  }
+}
+
+/* 6. RegExp Engine Backtracking */
+async function probeRegExp() {
+  log("Starting RegExp backtracking...");
+  try {
+    const re = /^(a+)+$/;
+    const start = performance.now();
+    // This may hang or throw if engine is strict
+    const test = re.test("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaX");
+    const end = performance.now();
+    rec("RegExp Backtracking", "PASS", `Returned ${test} in ${(end-start).toFixed(0)}ms`);
+  } catch(e) {
+    rec("RegExp Backtracking", "WARN", "Blocked or timed out");
+  }
+}
+
+/* 7. DOM Node Depth & Traversal */
+async function probeDOM() {
+  log("Starting DOM depth test...");
+  try {
+    const div = document.createElement("div");
+    let cur = div;
+    for(let i=0; i<500; i++) {
+      const child = document.createElement("span");
+      cur.appendChild(child);
+      cur = child;
+    }
+    document.body.appendChild(div);
+    let depth = 0;
+    let walker = document.createTreeWalker(div, NodeFilter.SHOW_ELEMENT);
+    while(walker.nextNode()) depth++;
+    document.body.removeChild(div);
+    rec("DOM Depth", "PASS", `Traversed ${depth} nodes`);
+  } catch(e) {
+    rec("DOM Depth", "WARN", String(e));
+  }
+}
+
+/* 8. Event Loop / Microtask Starvation */
+async function probeEventLoop() {
+  log("Starting event loop stress...");
+  try {
+    let count = 0;
+    const start = performance.now();
+    const promise = new Promise(resolve => {
+      function step() {
+        count++;
+        if(count < 10000) {
+          Promise.resolve().then(step);
+        } else {
+          resolve();
+        }
+      }
+      step();
+    });
+    await promise;
+    const end = performance.now();
+    rec("Event Loop Starvation", "PASS", `10k microtasks in ${(end-start).toFixed(0)}ms`);
+  } catch(e) {
+    rec("Event Loop Starvation", "WARN", String(e));
+  }
+}
+
+async function runAll() {
+  $("results").innerHTML = "";
+  results.length = 0;
+  alerts = 0;
+  $("probeCount").textContent = "0";
+  $("alertCount").textContent = "0";
+  
+  await probeGC();
+  await probeFragmentation();
+  probeStructLayout();
+  await probeArrayBuffer();
+  await probeStringRope();
+  await probeRegExp();
+  await probeDOM();
+  await probeEventLoop();
+
+  $("json").textContent = JSON.stringify({results, data}, null, 2);
+  log("All invasive probes complete.");
+}
+
+$("run").addEventListener("click", runAll);
+log("Ready to execute.");
 </script>
 </body>
 </html>

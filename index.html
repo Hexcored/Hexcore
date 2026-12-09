@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 8.0 — Regex & String Doomsday</title>
+<title>HEXCORE 9.0 — Stack & Null Pointer Assault</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
@@ -16,10 +16,10 @@ th{color:#969fba}
 </style>
 </head>
 <body>
-<h1>HEXCORE 8.0 — Regex & String Doomsday</h1>
-<p>Forces catastrophic backtracking and massive string allocations.</p>
+<h1>HEXCORE 9.0 — Stack & Null Pointer Assault</h1>
+<p>Forces C++ stack exhaustion and probes for missing WebAssembly null checks.</p>
 
-<button id="run">EXECUTE DOOMSDAY</button>
+<button id="run">EXECUTE ASSAULT</button>
 
 <div class="card">
 <h3>Probe Results</h3>
@@ -47,77 +47,75 @@ function rec(name, status, val) {
   tbody.appendChild(tr);
 }
 
-async function runDoomsday() {
+async function runAssault() {
   $("results").innerHTML = "";
-  log("Starting doomsday...");
+  log("Starting stack and null pointer assault...");
 
-  // 1. Regex Catastrophic Backtracking (ReDoS)
+  // 1. Deep C++ Stack Recursion
   try {
-    log("Testing Regex Backtracking...");
-    // This regex is mathematically designed to backtrack exponentially
-    const regex = /^(a+)+$/;
-    // A string of 'a's followed by a 'b' forces maximum backtracking
-    const str = "a".repeat(30) + "b";
+    log("Testing deep recursion (C++ stack exhaustion)...");
     
-    // If the engine doesn't have a backtrack limit, this will hang.
-    // We wrap it in a Promise race to not freeze the UI entirely.
-    const start = performance.now();
-    regex.test(str);
-    const end = performance.now();
-    
-    rec("1. Regex ReDoS", "PASS", `Completed in ${(end-start).toFixed(2)}ms. Engine has backtrack limit.`);
-  } catch(e) {
-    rec("1. Regex ReDoS", "WARN", String(e));
-  }
+    // We use a Proxy to force the engine to go through the C++ call machinery
+    // on every recursion step, rather than optimizing it in the interpreter.
+    let proxy = new Proxy(function() {}, {
+      apply: function(target, thisArg, argumentsList) {
+        return argumentsList[0]();
+      }
+    });
 
-  // 2. String Rope Depth Exhaustion
-  try {
-    log("Testing String Rope Depth...");
-    // Creating a string by appending to itself forces the engine to build a "rope"
-    // (a tree of string fragments). If the depth exceeds the stack, it crashes.
-    let s = "A";
-    for(let i=0; i<25; i++) {
-       s = s + s; // Doubles the length and depth each time
+    let depth = 0;
+    function recurse() {
+      depth++;
+      // Call the proxy, which calls the function again.
+      proxy(recurse);
     }
-    rec("2. String Rope", "PASS", `Flattened string of length ${s.length}.`);
-  } catch(e) {
-    rec("2. String Rope", "WARN", String(e));
-  }
 
-  // 3. Massive String Allocation & Encoding
-  try {
-    log("Testing TextEncoder memory...");
-    if (typeof TextEncoder !== "undefined") {
-      // Create a 10MB string
-      let hugeStr = "B".repeat(10 * 1024 * 1024);
-      let encoder = new TextEncoder();
-      // Encode it to a Uint8Array. This doubles the memory usage instantly.
-      let encoded = encoder.encode(hugeStr);
-      rec("3. TextEncoder", "PASS", `Encoded 10MB string to ${encoded.length} bytes.`);
+    // Start the recursion. If the stack overflows, it might bypass the JS error handler
+    // and crash the C++ process.
+    recurse();
+    
+    rec("1. Deep Recursion", "PASS", `Completed recursion. Depth: ${depth}`);
+  } catch(e) {
+    // If we get a RangeError, the engine caught it safely.
+    if (e instanceof RangeError) {
+      rec("1. Deep Recursion", "PASS", "Stack overflow caught by JS engine (RangeError).");
     } else {
-      rec("3. TextEncoder", "WARN", "TextEncoder unavailable.");
+      rec("1. Deep Recursion", "WARN", "Unexpected error: " + e.message);
+    }
+  }
+
+  // 2. WebAssembly Null Deref Probe
+  try {
+    log("Testing WebAssembly absent feature...");
+    // The fingerprint said WebAssembly is absent (ReferenceError).
+    // We will try to access it in a way that might bypass the type check.
+    let wasm = window.WebAssembly;
+    if (!wasm) {
+      // Try to access properties of the undefined object
+      let m = new wasm.Module(new Uint8Array([0,97,115,109,1,0,0,0]));
+      rec("2. WASM Null Deref", "WARN", "Accessed WASM despite absence.");
+    } else {
+       rec("2. WASM Null Deref", "PASS", "WASM exists.");
     }
   } catch(e) {
-    rec("3. TextEncoder", "WARN", String(e));
+    rec("2. WASM Null Deref", "PASS", "Caught safely: " + e.message);
   }
 
-  // 4. DOM String Explosion
+  // 3. Intl API Fuzzing (ICU Library)
   try {
-    log("Testing DOM String explosion...");
-    let div = document.createElement("div");
-    // Set innerHTML to a massive string. This forces the HTML parser to tokenize
-    // and allocate a massive DOM structure.
-    let html = "<span>".repeat(50000) + "TEXT" + "</span>".repeat(50000);
-    div.innerHTML = html;
-    rec("4. DOM Explosion", "PASS", `Parsed 50,000 nested spans.`);
+    log("Testing Intl ICU library...");
+    // The Intl API uses the massive C++ ICU library. We fuzz it with weird locales.
+    let nf = new Intl.NumberFormat("en-US-u-nu-arab", { maximumFractionDigits: 20 });
+    let formatted = nf.format(123456789.123456789);
+    rec("3. Intl Fuzz", "PASS", `Formatted: ${formatted}`);
   } catch(e) {
-    rec("4. DOM Explosion", "WARN", String(e));
+    rec("3. Intl Fuzz", "PASS", "Caught safely.");
   }
 
-  log("Doomsday complete.");
+  log("Assault complete.");
 }
 
-$("run").addEventListener("click", runDoomsday);
+$("run").addEventListener("click", runAssault);
 </script>
 </body>
 </html>

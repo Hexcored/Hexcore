@@ -18,98 +18,32 @@ const HOLDER_BYTES = 0x40;
 const HX1400_LIGHT_CORE =
   new URLSearchParams(location.search).get("hx1400") === "1";
 
-// Default to a much smaller profile to avoid the storage quota crash
+// Default to 5 (mem5-extreme) to keep the carrier small enough 
+// that history.replaceState doesn't instantly hit the 4MB storage quota.
 const HX_MEM_LEVEL = (function () {
   try {
     const q = new URLSearchParams(location.search).get("mem");
-    // Default to 4 (mem4-minimum) instead of 0
-    const n = parseInt(q || (HX1400_LIGHT_CORE ? "2" : "4"), 10);
+    const n = parseInt(q || (HX1400_LIGHT_CORE ? "2" : "5"), 10);
     if (Number.isFinite(n) && n >= 0 && n <= 5) return n;
   } catch (e) {}
 
-  return HX1400_LIGHT_CORE ? 2 : 4;
+  return HX1400_LIGHT_CORE ? 2 : 5;
 })();
 
 const HX_MEM_PROFILES = [
   null,
-
-  {
-    name: "mem1-balanced",
-    slots: 3000000,
-    drain: 48,
-    drainsz: 0x8000,
-    slab: 0x300000,
-    bfly: 0x60000,
-    sep: 0x8000,
-    early: 0x60000,
-    guard: 0x70000,
-    pred: 0x60000,
-    final: 0x60000,
-  },
-
-  {
-    name: "mem2-low",
-    slots: 1500000,
-    drain: 24,
-    drainsz: 0x8000,
-    slab: 0x200000,
-    bfly: 0x40000,
-    sep: 0x8000,
-    early: 0x40000,
-    guard: 0x50000,
-    pred: 0x40000,
-    final: 0x40000,
-  },
-
-  {
-    name: "mem3-verylow",
-    slots: 800000,
-    drain: 12,
-    drainsz: 0x4000,
-    slab: 0x100000,
-    bfly: 0x30000,
-    sep: 0x4000,
-    early: 0x30000,
-    guard: 0x40000,
-    pred: 0x30000,
-    final: 0x30000,
-  },
-
-  {
-    name: "mem4-minimum",
-    slots: 500000,
-    drain: 8,
-    drainsz: 0x4000,
-    slab: 0x100000,
-    bfly: 0x20000,
-    sep: 0x4000,
-    early: 0x20000,
-    guard: 0x30000,
-    pred: 0x20000,
-    final: 0x20000,
-  },
-
-  {
-    name: "mem5-extreme",
-    slots: 250000,
-    drain: 4,
-    drainsz: 0x4000,
-    slab: 0x10000,
-    bfly: 0x10000,
-    sep: 0x4000,
-    early: 0x10000,
-    guard: 0x18000,
-    pred: 0x10000,
-    final: 0x10000,
-  },
+  { name: "mem1-balanced", slots: 3000000, drain: 48, drainsz: 0x8000, slab: 0x300000, bfly: 0x60000, sep: 0x8000, early: 0x60000, guard: 0x70000, pred: 0x60000, final: 0x60000 },
+  { name: "mem2-low", slots: 1500000, drain: 24, drainsz: 0x8000, slab: 0x200000, bfly: 0x40000, sep: 0x8000, early: 0x40000, guard: 0x50000, pred: 0x40000, final: 0x40000 },
+  { name: "mem3-verylow", slots: 800000, drain: 12, drainsz: 0x4000, slab: 0x100000, bfly: 0x30000, sep: 0x4000, early: 0x30000, guard: 0x40000, pred: 0x30000, final: 0x30000 },
+  { name: "mem4-minimum", slots: 500000, drain: 8, drainsz: 0x4000, slab: 0x100000, bfly: 0x20000, sep: 0x4000, early: 0x20000, guard: 0x30000, pred: 0x20000, final: 0x20000 },
+  { name: "mem5-extreme", slots: 250000, drain: 4, drainsz: 0x4000, slab: 0x10000, bfly: 0x10000, sep: 0x4000, early: 0x10000, guard: 0x18000, pred: 0x10000, final: 0x10000 },
 ];
 
-const HX_MEM =
-  HX_MEM_PROFILES[HX_MEM_LEVEL] || null;
-
+const HX_MEM = HX_MEM_PROFILES[HX_MEM_LEVEL] || null;
 const CARRIER_CAP = HX_MEM ? HX_MEM.slots : 12000000;
 
-let CARRIER_SLOTS = Math.min(CARRIER_CAP, 400000);
+// --- THE CRITICAL FIX: Use the profile's slots instead of hardcoding 400000 ---
+let CARRIER_SLOTS = HX_MEM ? HX_MEM.slots : 400000;
 let CARRIER_BYTES = CARRIER_SLOTS * 8;
 
 const CARRIER_MAX = 9000000;

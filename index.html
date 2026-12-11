@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 14.04 — Kernel Base Scanner v2</title>
+<title>HEXCORE 14.04 — Kernel Base Scanner (v3)</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
@@ -13,17 +13,16 @@ button{background:#30204e;color:white;border:1px solid #694a9b;padding:12px 20px
 </style>
 </head>
 <body>
-<h1>HEXCORE 14.04 — Kernel Base Scanner (v2)</h1>
-<p style="color:#969fba;font-size:13px;">Dynamic scan enabled. Primitive test enabled.</p>
-<button id="run">EXECUTE &amp; SCAN v2</button>
+<h1>HEXCORE 14.04 — Kernel Base Scanner (v3)</h1>
+<button id="run">EXECUTE &amp; SCAN v3</button>
 <div class="card">
 <h3>Live Log</h3>
-<div id="log">Initializing v2...</div>
+<div id="log">Initializing v3...</div>
 </div>
 
 <script type="module">
-import { establishPrimitive } from './core.js?v=10';
-import { installWindowP } from './mem.js?v=10';
+import { establishPrimitive } from './core.js?v=11';
+import { installWindowP } from './mem.js?v=11';
 
 const log = (m, c) => { 
     const b=document.getElementById("log"); 
@@ -34,7 +33,7 @@ const log = (m, c) => {
     b.scrollTop=b.scrollHeight; 
 };
 
-log("[SYS] Loaded HTML v2 — cache busted.");
+log("[SYS] Loaded HTML v3 — cache busted.");
 
 async function run() {
     document.getElementById("run").disabled = true;

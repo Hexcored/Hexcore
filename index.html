@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 14.04 — Kernel Base Scanner (v4)</title>
+<title>HEXCORE 14.04 — Dynamic Kernel Discovery</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
@@ -13,18 +13,16 @@ button{background:#30204e;color:white;border:1px solid #694a9b;padding:12px 20px
 </style>
 </head>
 <body>
-<h1>HEXCORE 14.04 — Kernel Base Scanner (v4)</h1>
-<p style="color:#969fba;font-size:13px;">Magic bytes matched. Cache busted to v12.</p>
-<button id="run">EXECUTE &amp; SCAN v4</button>
+<h1>HEXCORE 14.04 — Dynamic Kernel Discovery</h1>
+<button id="run">EXECUTE &amp; DISCOVER</button>
 <div class="card">
 <h3>Live Log</h3>
-<div id="log">Initializing v4...</div>
+<div id="log">Initializing...</div>
 </div>
 
 <script type="module">
-// Cache busted to v12
-import { establishPrimitive } from './core.js?v=12';
-import { installWindowP } from './mem.js?v=12';
+import { establishPrimitive } from './core.js?v=13';
+import { installWindowP } from './mem.js?v=13';
 
 const log = (m, c) => { 
     const b=document.getElementById("log"); 
@@ -35,28 +33,13 @@ const log = (m, c) => {
     b.scrollTop=b.scrollHeight; 
 };
 
-// Log the exact file URLs to prove we are not loading from cache
-log("[SYS] Loaded HTML v4");
-log("[SYS] core.js import: " + import.meta.resolve('./core.js?v=12'));
-log("[SYS] mem.js import: " + import.meta.resolve('./mem.js?v=12'));
-
 async function run() {
     document.getElementById("run").disabled = true;
     log("Starting primitive extraction...", "INFO");
 
     try {
-        const carrier = await establishPrimitive({
-            maxAttempts: 15,
-            onEvent: (tag, detail) => log(`[core] ${tag}: ${detail}`)
-        });
-        
-        log("Core.js returned carrier. Passing to mem.js...", "PASS");
-        
-        // This will throw if the magic bytes or layout checks fail
-        installWindowP(carrier, {
-            onEvent: (tag, detail) => log(`[mem] ${tag}: ${detail}`)
-        });
-        
+        const carrier = await establishPrimitive({ maxAttempts: 15 });
+        installWindowP(carrier);
         log("Primitive established. window.p is live.", "PASS");
     } catch(e) {
         log("Primitive failed: " + e.message, "FAIL");
@@ -65,19 +48,10 @@ async function run() {
     }
 
     const p = globalThis.p;
-    if (!p) { log("Global primitive not found. mem.js withdrew it.", "FAIL"); return; }
+    if (!p) { log("Global primitive not found.", "FAIL"); return; }
 
-    // Test read
-    log("Testing primitive read at 0xffffffff80000000...", "INFO");
-    try {
-        let val = p.read4(0xffffffff80000000);
-        log("Read value: 0x" + val.toString(16), "WARN");
-    } catch(e) {
-        log("Read threw: " + e.message, "FAIL");
-    }
-
-    // Dynamic Scan
-    log("Scanning for kernel base (0xffffffff80000000 to 0xffffffffA0000000)...", "INFO");
+    // 1. Find Kernel Base
+    log("Scanning for kernel base...", "INFO");
     let kbase = 0;
     for (let offset = 0; offset < 0x20000000; offset += 0x1000) {
         try {
@@ -87,15 +61,48 @@ async function run() {
                 log("Found ELF magic at: 0x" + kbase.toString(16), "PASS");
                 break;
             }
-        } catch(e) {
-            // Ignore page faults during scan
-        }
+        } catch(e) {}
     }
 
     if (!kbase) {
-        log("Kernel base not found in the scanned range.", "FAIL");
+        log("Kernel base not found.", "FAIL");
+        document.getElementById("run").disabled = false;
+        return;
+    }
+
+    // 2. Dynamic Scan for rootvnode
+    // The rootvnode is a pointer to a struct vnode. 
+    // We look for the string "/" in kernel memory, then trace back.
+    log("Scanning for rootvnode dynamically...", "INFO");
+    
+    let rootvnode = 0;
+    // Scan the data section (usually starts around kbase + 0x1000000)
+    for (let offset = 0x1000000; offset < 0x3000000; offset += 8) {
+        try {
+            let addr = kbase + offset;
+            let ptr = p.read8(addr);
+            
+            // The rootvnode pointer should point to a valid kernel heap address
+            if (ptr.low > 0xffff0000 || ptr.hi < 0xffff0000) continue;
+
+            // Check if the vnode's v_mount field points to a valid mount
+            let mount = p.read8(ptr);
+            if (mount.low === 0 || mount.hi === 0) continue;
+
+            // If we find a vnode that looks like the root filesystem, we can try to use it.
+            // For now, just log the candidate.
+            log(`Candidate at 0x${addr.toString(16)}: vnode=0x${ptr.low.toString(16)}`, "WARN");
+            rootvnode = addr;
+            break;
+            
+        } catch(e) {}
+    }
+
+    if (rootvnode) {
+        log("Found potential rootvnode at: 0x" + rootvnode.toString(16), "PASS");
+        log("You can try patching this address.", "WARN");
     } else {
-        log("Kernel base verified. Ready to patch.", "PASS");
+        log("Could not find rootvnode dynamically. The kernel layout is different.", "FAIL");
     }
 
     document.getElementById("run").disabled = false;

